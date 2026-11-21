@@ -2344,3 +2344,742 @@
     display: inline-flex;
     align-items: center;
 }
+
+
+/* ==========================================================================
+   COMPLETE RESPONSIVE LAYOUT SYSTEM & OVERFLOW PREVENTION
+   Targeting: Small Mobile (320px), Mobile (375px-639px), Large Mobile (640px-767px),
+              Tablet (768px-1023px), Laptop (1024px-1279px), Desktop (1280px-1535px),
+              Large Desktop (1536px+)
+   ========================================================================== */
+
+/* ---------- 1. Global Viewport Clamping & Anti-Overflow Protection ---------- */
+html,
+body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    position: relative !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+#root {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh !important;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box !important;
+}
+
+img,
+video,
+canvas,
+svg {
+    max-width: 100% !important;
+    height: auto;
+}
+
+pre,
+code {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+}
+
+/* Responsive Table Wrapper */
+.table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+    margin-bottom: 16px !important;
+}
+
+/* Modals Within Viewport */
+.modal-overlay,
+.video-modal-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(15, 23, 42, 0.6) !important;
+    backdrop-filter: blur(4px) !important;
+    z-index: 2000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+}
+
+.modal-container,
+.video-modal {
+    width: 100% !important;
+    max-width: min(720px, 94vw) !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+}
+
+/* ---------- 2. Desktop Layout Rules (>= 1024px) ---------- */
+@media (min-width: 1024px) {
+    .dashboard-layout {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        min-height: 100vh !important;
+        overflow-x: hidden !important;
+        position: relative !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-sidebar {
+        width: 250px !important;
+        min-width: 250px !important;
+        max-width: 250px !important;
+        height: 100vh !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        z-index: 1000 !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-right: 1px solid var(--saas-card-border) !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-main {
+        margin-left: 250px !important;
+        width: calc(100% - 250px) !important;
+        max-width: calc(100% - 250px) !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .menu-button {
+        display: none !important;
+    }
+
+    .sidebar-overlay {
+        display: none !important;
+    }
+
+    .sidebar-close-button {
+        display: none !important;
+    }
+
+    .dashboard-content {
+        padding: 28px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* ---------- 3. Tablet & Mobile Responsive Navigation (< 1024px) ---------- */
+@media (max-width: 1023px) {
+    .dashboard-layout {
+        width: 100% !important;
+        max-width: 100vw !important;
+        min-height: 100vh !important;
+        overflow-x: hidden !important;
+        display: block !important;
+        position: relative !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: min(290px, 85vw) !important;
+        max-width: 85vw !important;
+        height: 100vh !important;
+        z-index: 1100 !important;
+        transform: translateX(-105%) !important;
+        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18) !important;
+        background: #ffffff !important;
+        border-right: 1px solid var(--saas-card-border) !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-sidebar.sidebar-open {
+        transform: translateX(0) !important;
+    }
+
+    .sidebar-overlay {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: rgba(15, 23, 42, 0.45) !important;
+        backdrop-filter: blur(4px) !important;
+        z-index: 1050 !important;
+        display: block !important;
+    }
+
+    .dashboard-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .menu-button {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        padding: 6px !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        border: none !important;
+        color: var(--saas-slate-700) !important;
+    }
+
+    .menu-button:hover {
+        background: var(--saas-slate-100) !important;
+        color: var(--saas-slate-900) !important;
+    }
+
+    .sidebar-close-button {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 8px !important;
+        border: 1px solid var(--saas-slate-200) !important;
+        background: transparent !important;
+        color: var(--saas-slate-500) !important;
+    }
+
+    .dashboard-content {
+        padding: 24px 20px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-navbar {
+        padding: 0 20px !important;
+    }
+}
+
+/* ---------- 4. Large Desktop (>= 1280px) Grid Rules ---------- */
+@media (min-width: 1280px) {
+    .mock-tests-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-stats {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-grid {
+        display: grid !important;
+        grid-template-columns: 2fr 1fr !important;
+        gap: 24px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* ---------- 5. Laptop & Tablet (768px - 1279px) Grid Rules ---------- */
+@media (min-width: 768px) and (max-width: 1279px) {
+    .mock-tests-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-stats {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* ---------- 6. Mobile Devices (< 768px) Layout & Component Adaptations ---------- */
+@media (max-width: 767px) {
+    .dashboard-content {
+        padding: 16px 14px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-navbar {
+        padding: 0 14px !important;
+        height: 58px !important;
+    }
+
+    /* Mock Tests Page on Mobile */
+    .mock-tests-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .mock-tests-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .mock-tests-search-box {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .mock-tests-filter-pills {
+        width: 100% !important;
+        display: flex !important;
+        gap: 6px !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 4px !important;
+        scrollbar-width: none !important;
+        box-sizing: border-box !important;
+    }
+
+    .mock-tests-filter-pills::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .filter-pill {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    .mock-tests-page-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+
+    .page-header-content {
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .page-header-icon {
+        width: 38px !important;
+        height: 38px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .page-header-title-row {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    .mock-tests-page-header h1 {
+        font-size: clamp(20px, 4.5vw, 24px) !important;
+    }
+
+    .header-actions-row {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+    }
+
+    /* Assessment Card Polish on Mobile */
+    .mock-test-card {
+        padding: 18px 16px !important;
+        border-radius: 14px !important;
+        min-height: 0 !important;
+    }
+
+    .mock-test-meta-row {
+        padding: 8px 10px !important;
+        gap: 6px 12px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .start-assessment-btn {
+        height: 44px !important; /* Touch-friendly tap target */
+        font-size: 14px !important;
+    }
+
+    /* Dashboard Adaptations on Mobile */
+    .welcome-card {
+        padding: 20px 18px !important;
+        border-radius: 14px !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 16px !important;
+    }
+
+    .welcome-text h1 {
+        font-size: clamp(20px, 4.5vw, 24px) !important;
+    }
+
+    .welcome-actions {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+
+    .welcome-action-btn {
+        width: 100% !important;
+        justify-content: center !important;
+        padding: 12px !important;
+    }
+
+    .dashboard-stats {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        margin: 18px 0 !important;
+        width: 100% !important;
+    }
+
+    .stat-card {
+        padding: 14px 16px !important;
+        gap: 12px !important;
+    }
+
+    .stat-card-icon-wrapper {
+        width: 40px !important;
+        height: 40px !important;
+    }
+
+    .stat-card-content h3 {
+        font-size: 22px !important;
+    }
+
+    .dashboard-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+        width: 100% !important;
+    }
+
+    .recent-tests,
+    .performance-card {
+        padding: 18px 16px !important;
+        border-radius: 14px !important;
+    }
+
+    .recent-test-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    .test-result {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+
+    /* Test Taking / Details Screens on Mobile */
+    .mock-test-details-header {
+        padding: 20px 16px !important;
+    }
+
+    .test-information {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .information-card {
+        padding: 14px 16px !important;
+    }
+
+    .start-test-section {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 16px !important;
+        padding: 20px 16px !important;
+        text-align: center !important;
+    }
+
+    .start-test-button {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .take-test-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .test-timer {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .question-card {
+        padding: 20px 16px !important;
+    }
+
+    .question-content h2 {
+        font-size: 18px !important;
+        line-height: 1.45 !important;
+    }
+
+    .option-button {
+        padding: 14px 16px !important;
+        font-size: 14px !important;
+    }
+
+    .test-navigation {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+
+    .question-counter {
+        order: -1 !important;
+        width: 100% !important;
+        text-align: center !important;
+    }
+
+    .test-nav-button {
+        flex: 1 !important;
+        justify-content: center !important;
+    }
+
+    .score-card {
+        padding: 24px 16px !important;
+    }
+
+    .score-card-score {
+        font-size: 44px !important;
+    }
+
+    .score-card-stats {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+        margin: 18px auto !important;
+    }
+
+    .result-summary {
+        padding: 20px 16px !important;
+    }
+
+    .result-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .answer-review {
+        padding: 20px 16px !important;
+    }
+
+    .result-bottom-actions {
+        flex-direction: column !important;
+        width: 100% !important;
+        gap: 10px !important;
+    }
+
+    .result-action-button {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Profile Page on Mobile */
+    .profile-card {
+        padding: 20px 16px !important;
+    }
+
+    .profile-card-header {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 14px !important;
+    }
+
+    .profile-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+
+    .save-profile-btn {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Floating AI Tutor on Mobile */
+    .ai-draggable-launcher {
+        padding: 8px 14px 8px 10px !important;
+        height: 42px !important;
+    }
+
+    .ai-launcher-title {
+        font-size: 12.5px !important;
+    }
+
+    .ai-assistant {
+        position: fixed !important;
+        inset: auto 10px 10px 10px !important;
+        width: auto !important;
+        max-width: calc(100vw - 20px) !important;
+        height: min(82vh, 560px) !important;
+        border-radius: 18px !important;
+        z-index: 1250 !important;
+        transform: none !important;
+    }
+}
+
+/* ---------- 7. Small Mobile (< 480px & 320px) Specific Tweaks ---------- */
+@media (max-width: 480px) {
+    .dashboard-content {
+        padding: 14px 10px !important;
+    }
+
+    .dashboard-navbar {
+        padding: 0 10px !important;
+    }
+
+    /* Simplify Navbar Header */
+    .navbar-breadcrumb-root,
+    .navbar-breadcrumb-separator {
+        display: none !important;
+    }
+
+    .navbar-breadcrumb-current {
+        font-size: 14px !important;
+        font-weight: 650 !important;
+        max-width: 110px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .navbar-session-badge {
+        padding: 4px 6px !important;
+    }
+
+    .navbar-session-label {
+        display: none !important;
+    }
+
+    .navbar-divider {
+        display: none !important;
+    }
+
+    .navbar-profile-pill {
+        padding: 2px 6px 2px 3px !important;
+        gap: 5px !important;
+    }
+
+    .navbar-profile-avatar {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 10.5px !important;
+    }
+
+    .navbar-profile-name {
+        max-width: 75px !important;
+        font-size: 11.5px !important;
+    }
+
+    .navbar-profile-role-badge {
+        display: none !important;
+    }
+
+    /* 1 Column for Stat Cards on small mobile */
+    .dashboard-stats {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .mastery-stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    .result-statistics {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    .mock-test-meta-divider {
+        display: none !important;
+    }
+
+    .mock-test-meta-row {
+        gap: 6px 12px !important;
+    }
+}
+
+/* ---------- 8. Extra-Small Mobile (320px–360px) Protection ---------- */
+@media (max-width: 360px) {
+    .dashboard-content {
+        padding: 12px 8px !important;
+    }
+
+    .dashboard-navbar {
+        padding: 0 8px !important;
+    }
+
+    .navbar-profile-name {
+        max-width: 60px !important;
+    }
+
+    .mock-test-card {
+        padding: 14px 12px !important;
+    }
+
+    .mock-test-card-title {
+        font-size: 16px !important;
+    }
+
+    .mock-test-badges-group {
+        gap: 5px !important;
+    }
+
+    .difficulty-badge,
+    .status-badge-subtle {
+        font-size: 10.5px !important;
+        padding: 2px 6px !important;
+    }
+}

@@ -9,7 +9,9 @@ import {
     AlertCircle, 
     ShieldCheck,
     Eye,
-    EyeOff
+    EyeOff,
+    Sparkles,
+    Zap
 } from "lucide-react";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
@@ -111,113 +113,192 @@ const LoginForm = () => {
     };
 
     return (
-        <div className="login-form-container">
-            {/* Ambient Background Glow */}
-            <div className="auth-ambient-glow" aria-hidden="true" />
+        <div className="login-form-container auth-page-shell">
+            {/* Animated Canvas Layer with Aurora Glow and Dots */}
+            <div className="auth-bg-canvas" aria-hidden="true">
+                <div className="auth-grid-overlay" />
+                <div className="auth-radial-vignette" />
+                <div className="auth-aurora-orb auth-orb-indigo" />
+                <div className="auth-aurora-orb auth-orb-violet" />
+                <div className="auth-aurora-orb auth-orb-cyan" />
+                <div className="auth-aurora-orb auth-orb-pink" />
+            </div>
 
-            <div className="login-form-wrapper">
-                <form className="login-form" onSubmit={handleSubmit} noValidate>
-                    {/* Brand Header */}
-                    <div className="auth-brand-header">
-                        <div className="auth-logo-badge">
-                            <GraduationCap size={26} strokeWidth={2.2} />
-                        </div>
-                        <h2>Welcome back</h2>
-                        <p className="login-subtitle">
-                            Enter your credentials to access your PrepFlow account
-                        </p>
+            {/* Main Stage */}
+            <div className="auth-interactive-stage">
+                {/* Floating Bobbing Badges (Desktop) */}
+                <div className="auth-floating-badge auth-badge-top-left" aria-hidden="true">
+                    <div className="auth-badge-icon-box icon-box-indigo">
+                        <Sparkles size={14} />
                     </div>
-
-                    {/* Error Banner */}
-                    {error && (
-                        <div className="error-message" role="alert">
-                            <AlertCircle size={18} className="error-icon" />
-                            <span>{error}</span>
-                        </div>
-                    )}
-
-                    {/* Email Input */}
-                    <div className="form-group">
-                        <label htmlFor="email">Email address</label>
-                        <div className="input-with-icon">
-                            <Mail size={18} className="input-icon" />
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                placeholder="name@example.com"
-                                value={formData.email}
-                                onChange={handleChange}
-                                autoComplete="username"
-                                disabled={loading}
-                                required
-                            />
-                        </div>
+                    <div className="auth-badge-content">
+                        <span className="auth-badge-title">AI Adaptive Practice</span>
+                        <span className="auth-badge-sub">Real-time dynamic difficulty</span>
                     </div>
+                    <span className="auth-badge-pulse-dot" />
+                </div>
 
-                    {/* Password Input */}
-                    <div className="form-group">
-                        <div className="password-label-row">
-                            <label htmlFor="password">Password</label>
-                        </div>
-                        <div className="input-with-icon">
-                            <Lock size={18} className="input-icon" />
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                id="password"
-                                name="password"
-                                placeholder="Enter your password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                autoComplete="current-password"
-                                disabled={loading}
-                                required
-                            />
-                            <button
-                                type="button"
-                                className="password-toggle-btn"
-                                onClick={() => setShowPassword(!showPassword)}
-                                aria-label={showPassword ? "Hide password" : "Show password"}
-                                tabIndex={-1}
-                            >
-                                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Submit Button */}
-                    <button
-                        type="submit"
-                        className="login-button"
-                        disabled={loading}
-                    >
-                        {loading ? (
-                            <>
-                                <LoaderCircle size={18} className="animate-spin" />
-                                <span>Authenticating...</span>
-                            </>
-                        ) : (
-                            <>
-                                <span>Sign in</span>
-                                <ArrowRight size={18} />
-                            </>
-                        )}
-                    </button>
-
-                    {/* Register Link */}
-                    <p className="register-link">
-                        Don't have an account?{" "}
-                        <Link to="/register">
-                            Create an account
-                        </Link>
-                    </p>
-
-                    {/* Security Footer */}
-                    <div className="auth-security-footer">
+                <div className="auth-floating-badge auth-badge-top-right" aria-hidden="true">
+                    <div className="auth-badge-icon-box icon-box-emerald">
                         <ShieldCheck size={14} />
-                        <span>Secure SSL enterprise authentication</span>
                     </div>
-                </form>
+                    <div className="auth-badge-content">
+                        <span className="auth-badge-title">SOC2 & 256-bit SSL</span>
+                        <span className="auth-badge-sub">Enterprise grade security</span>
+                    </div>
+                </div>
+
+                <div className="auth-floating-badge auth-badge-bottom-left" aria-hidden="true">
+                    <div className="auth-badge-icon-box icon-box-violet">
+                        <Zap size={14} />
+                    </div>
+                    <div className="auth-badge-content">
+                        <span className="auth-badge-title">Instant Proctoring</span>
+                        <span className="auth-badge-sub">Sub-second test validation</span>
+                    </div>
+                </div>
+
+                {/* Shimmer Border-Beam Card */}
+                <div className="auth-beam-card-container">
+                    <div className="auth-card-surface">
+                        {/* Top Pill Chip */}
+                        <div style={{ textAlign: "center" }}>
+                            <div className="auth-card-pill-tag">
+                                <span className="auth-card-pill-dot" />
+                                <span>PrepFlow Cloud • v2.0</span>
+                            </div>
+                        </div>
+
+                        {/* Dual Segmented Mode Switcher */}
+                        <div className="auth-mode-switch-tabs">
+                            <Link to="/login" className="auth-switch-tab active">
+                                Sign In
+                            </Link>
+                            <Link to="/register" className="auth-switch-tab">
+                                Create Account
+                            </Link>
+                        </div>
+
+                        {/* Brand Logo & Headline */}
+                        <div className="auth-card-header">
+                            <div className="auth-brand-logo-animated">
+                                <GraduationCap size={28} strokeWidth={2.3} />
+                            </div>
+                            <h2 className="auth-card-title">Welcome back</h2>
+                            <p className="auth-card-subtitle">
+                                Enter your credentials to access your PrepFlow workspace
+                            </p>
+                        </div>
+
+                        {/* Alert Banner */}
+                        {error && (
+                            <div className="auth-toast-error" role="alert">
+                                <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                                <span>{error}</span>
+                            </div>
+                        )}
+
+                        {/* Form */}
+                        <form className="auth-animated-form" onSubmit={handleSubmit} noValidate>
+                            {/* Email Input */}
+                            <div className="auth-form-field">
+                                <div className="auth-form-label-row">
+                                    <label htmlFor="email" className="auth-field-label">Email address</label>
+                                </div>
+                                <div className="auth-input-wrapper">
+                                    <Mail size={17} className="auth-input-icon-left" />
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        name="email"
+                                        className="auth-text-input"
+                                        placeholder="name@example.com"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        autoComplete="username"
+                                        disabled={loading}
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Password Input */}
+                            <div className="auth-form-field">
+                                <div className="auth-form-label-row">
+                                    <label htmlFor="password" className="auth-field-label">Password</label>
+                                </div>
+                                <div className="auth-input-wrapper">
+                                    <Lock size={17} className="auth-input-icon-left" />
+                                    <input
+                                        type={showPassword ? "text" : "password"}
+                                        id="password"
+                                        name="password"
+                                        className="auth-text-input"
+                                        placeholder="••••••••••••"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        autoComplete="current-password"
+                                        disabled={loading}
+                                        required
+                                    />
+                                    <button
+                                        type="button"
+                                        className="auth-password-toggle"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        aria-label={showPassword ? "Hide password" : "Show password"}
+                                        tabIndex={-1}
+                                    >
+                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Submit Button with Animated Light Sweep */}
+                            <button
+                                type="submit"
+                                className="auth-submit-btn"
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <>
+                                        <LoaderCircle size={18} className="animate-spin" />
+                                        <span>Authenticating...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <span>Sign in to PrepFlow</span>
+                                        <ArrowRight size={17} className="arrow-icon-shift" />
+                                    </>
+                                )}
+                            </button>
+                        </form>
+
+                        {/* Switch Link */}
+                        <p className="auth-switch-prompt">
+                            Don't have an account?{" "}
+                            <Link to="/register">Create an account</Link>
+                        </p>
+
+                        {/* Security Assurance */}
+                        <div className="auth-footer-shield">
+                            <ShieldCheck size={14} />
+                            <span>Encrypted with AES-256 GCM authentication</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Mobile Features Strip (visible below card on smaller screens) */}
+                <div className="auth-mobile-features-strip" aria-hidden="true">
+                    <span className="auth-mobile-feature-pill">
+                        <Sparkles size={12} style={{ color: "#818cf8" }} /> AI Adaptive
+                    </span>
+                    <span className="auth-mobile-feature-pill">
+                        <ShieldCheck size={12} style={{ color: "#34d399" }} /> 256-bit SSL
+                    </span>
+                    <span className="auth-mobile-feature-pill">
+                        <Zap size={12} style={{ color: "#c084fc" }} /> Fast Sync
+                    </span>
+                </div>
             </div>
         </div>
     );

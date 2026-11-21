@@ -25,7 +25,7 @@ const AIAssistant = ({ onClose, launcherPosition }) => {
 
     // Calculate intelligent panel position based on launcher's current coordinates
     const getPanelStyle = () => {
-        if (!launcherPosition || window.innerWidth <= 640) {
+        if (!launcherPosition || window.innerWidth < 768) {
             return {}; // Use default CSS mobile/drawer placement
         }
 

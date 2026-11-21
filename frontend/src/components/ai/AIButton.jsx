@@ -91,12 +91,19 @@ const AIButton = ({ onClick, position, onPositionChange }) => {
         } catch (err) {}
     };
 
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const vpWidth = typeof window !== "undefined" ? window.innerWidth : 375;
+    const vpHeight = typeof window !== "undefined" ? window.innerHeight : 667;
+
+    const safeX = position ? Math.max(12, Math.min(position.x, vpWidth - 130)) : null;
+    const safeY = position ? Math.max(12, Math.min(position.y, vpHeight - 60)) : null;
+
     const launcherStyle = {
         position: "fixed",
-        left: position ? `${position.x}px` : "auto",
-        top: position ? `${position.y}px` : "auto",
-        right: position ? "auto" : "28px",
-        bottom: position ? "auto" : "28px",
+        left: safeX !== null ? `${safeX}px` : "auto",
+        top: safeY !== null ? `${safeY}px` : "auto",
+        right: safeX !== null ? "auto" : isMobile ? "16px" : "28px",
+        bottom: safeY !== null ? "auto" : isMobile ? "calc(16px + env(safe-area-inset-bottom, 0px))" : "28px",
         touchAction: "none",
         zIndex: 1100,
     };

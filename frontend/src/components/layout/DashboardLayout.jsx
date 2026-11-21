@@ -41,9 +41,8 @@ const DashboardLayout = () => {
             });
         };
 
-        if (!aiPosition) {
-            handleResize();
-        }
+        // Always clamp on mount so any saved desktop position fits within the mobile viewport
+        handleResize();
 
         window.addEventListener("resize", handleResize);
         return () => window.removeEventListener("resize", handleResize);

@@ -19,6 +19,7 @@ const Profile = () => {
         email: "",
     });
 
+    const [role, setRole] = useState("student");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -36,6 +37,7 @@ const Profile = () => {
                 const student = response.data.student;
 
                 if (student) {
+                    setRole(student.role || "student");
                     setFormData({
                         name: student.name || "",
                         email: student.email || "",
@@ -165,11 +167,7 @@ const Profile = () => {
                         <div className="profile-badges-row">
                             <span className="profile-badge-role">
                                 <GraduationCap size={13} />
-                                Student Member
-                            </span>
-                            <span className="profile-badge-verified">
-                                <Shield size={13} />
-                                Verified Account
+                                {role.charAt(0).toUpperCase() + role.slice(1)} account
                             </span>
                         </div>
                     </div>

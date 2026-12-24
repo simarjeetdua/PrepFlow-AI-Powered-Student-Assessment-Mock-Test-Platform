@@ -5,6 +5,7 @@ import Student from "../models/Student.js";
 import MockTest from "../models/MockTest.js";
 import Note from "../models/Note.js";
 import TestResult from "../models/TestResult.js";
+import { deleteAssistantData } from "../services/assistantService.js";
 
 // GET ADMIN DASHBOARD STATISTICS
 export const getDashboardStats = async (req, res) => {
@@ -13,7 +14,7 @@ export const getDashboardStats = async (req, res) => {
       await Promise.all([
         Student.countDocuments({ role: "student" }),
         Student.countDocuments({ role: "teacher" }),
-        MockTest.countDocuments(),
+        MockTest.countDocuments({ generatedFor: null }),
         Note.countDocuments(),
       ]);
 
@@ -101,6 +102,7 @@ export const deleteUser = async (req, res) => {
     }
 
     await user.deleteOne();
+    await deleteAssistantData(id);
 
     return res.status(200).json({
       success: true,

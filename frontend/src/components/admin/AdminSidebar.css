@@ -17,7 +17,7 @@
   height: 100vh;
   height: 100dvh;
 
-  color: #172033;
+  color: var(--text-primary);
   background: #ffffff;
   border-right: 1px solid #e7eaf0;
 
@@ -59,7 +59,7 @@
   height: 52px;
 
   color: #ffffff;
-  background: #6366f1;
+  background: var(--brand-indigo);
   border-radius: 15px;
 }
 
@@ -70,7 +70,7 @@
 }
 
 .admin-brand-text strong {
-  color: #172033;
+  color: var(--text-primary);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.6px;
@@ -100,7 +100,7 @@
 }
 
 .admin-sidebar-close:hover {
-  color: #4f46e5;
+  color: var(--brand-indigo-dark);
   background: #f1f1ff;
 }
 
@@ -164,13 +164,13 @@
 }
 
 .admin-nav-link:hover {
-  color: #4f46e5;
+  color: var(--brand-indigo-dark);
   background: #f7f7ff;
 }
 
 .admin-nav-link.active {
-  color: #4f46e5;
-  background: #eeeeff;
+  color: var(--brand-indigo-dark);
+  background: var(--brand-indigo-light);
   border-color: #e8e7ff;
   font-weight: 700;
 }
@@ -206,7 +206,7 @@
   height: 48px;
 
   color: #5145ed;
-  background: #eeeeff;
+  background: var(--brand-indigo-light);
   border-radius: 50%;
 }
 
@@ -218,7 +218,7 @@
 }
 
 .admin-profile-info strong {
-  color: #172033;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 750;
 }

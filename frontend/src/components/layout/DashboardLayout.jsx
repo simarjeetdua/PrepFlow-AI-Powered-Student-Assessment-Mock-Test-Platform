@@ -1,11 +1,12 @@
-import { Outlet } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
+import PageTransition from "../ui/PageTransition";
 import AIButton from "../ai/AIButton";
 import AIAssistant from "../ai/AIAssistant";
+import { ChatProvider } from "../../context/ChatContext";
 
 const DashboardLayout = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -63,9 +64,9 @@ const DashboardLayout = () => {
         setAiOpen(true);
     };
 
-    const closeAI = () => {
+    const closeAI = useCallback(() => {
         setAiOpen(false);
-    };
+    }, []);
 
     return (
         <div className="dashboard-layout">
@@ -92,26 +93,25 @@ const DashboardLayout = () => {
 
                 {/* Page */}
                 <main className="dashboard-content">
-                    <Outlet />
+                    <PageTransition />
                 </main>
             </div>
 
-            {/* Draggable AI Assistant Launcher */}
-            {!aiOpen && (
-                <AIButton
-                    position={aiPosition}
-                    onPositionChange={handlePositionChange}
-                    onClick={openAI}
-                />
-            )}
-
-            {/* Floating AI Tutor Drawer positioned relative to launcher */}
-            {aiOpen && (
-                <AIAssistant
-                    launcherPosition={aiPosition}
-                    onClose={closeAI}
-                />
-            )}
+            {/* The chat keeps its state while the panel is closed. */}
+            <ChatProvider>
+                {aiOpen ? (
+                    <AIAssistant
+                        launcherPosition={aiPosition}
+                        onClose={closeAI}
+                    />
+                ) : (
+                    <AIButton
+                        position={aiPosition}
+                        onPositionChange={handlePositionChange}
+                        onClick={openAI}
+                    />
+                )}
+            </ChatProvider>
         </div>
     );
 };

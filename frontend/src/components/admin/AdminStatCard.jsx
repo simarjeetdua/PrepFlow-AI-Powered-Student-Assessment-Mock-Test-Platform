@@ -7,6 +7,7 @@ import {
   TrendingUp,
   ArrowUpRight,
 } from "lucide-react";
+import AnimatedNumber from "../ui/AnimatedNumber";
 import "./AdminStatCard.css";
 
 const iconMap = {
@@ -45,7 +46,7 @@ const AdminStatCard = ({
         <p className="admin-stat-title">{title}</p>
 
         <h3 className="admin-stat-value">
-          {value ?? 0}
+          <AnimatedNumber value={value} />
         </h3>
 
         {description && (

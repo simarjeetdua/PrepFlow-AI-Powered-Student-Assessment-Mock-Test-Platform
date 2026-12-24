@@ -1,39 +1,52 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+
+import AnimatedNumber from "../ui/AnimatedNumber";
 
 const StatCard = ({
     title,
-    value,
+    value = 0,
+    format,
     description,
     icon: Icon,
-    trend,
+    tone = "indigo",
+    change,
 }) => {
+    const direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+    const ChangeIcon = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus }[
+        direction
+    ];
+
     return (
-        <div className="stat-card">
-            {/* Top section */}
+        <article className="stat-card">
             <div className="stat-card-top">
-                <div className="stat-card-icon">
+                <div className={`stat-card-icon tone-${tone}`}>
                     {Icon && <Icon size={20} strokeWidth={2.2} />}
                 </div>
 
-                {trend && (
-                    <div className="stat-card-trend">
-                        <ArrowUpRight size={13} strokeWidth={2.5} />
-                        <span>{trend}</span>
+                {Number.isFinite(change) && (
+                    <div
+                        className={`stat-card-trend trend-${direction}`}
+                        title="Latest attempt compared with the one before"
+                    >
+                        <ChangeIcon size={13} strokeWidth={2.5} />
+                        <span>
+                            {change > 0 ? "+" : ""}
+                            {change} pts
+                        </span>
                     </div>
                 )}
             </div>
 
-            {/* Value & Labels */}
             <div className="stat-card-content">
-                <h3 className="stat-card-value">{value}</h3>
                 <p className="stat-card-title">{title}</p>
+                <h3 className="stat-card-value">
+                    <AnimatedNumber value={value} format={format} />
+                </h3>
                 {description && (
-                    <p className="stat-card-description">
-                        {description}
-                    </p>
+                    <p className="stat-card-description">{description}</p>
                 )}
             </div>
-        </div>
+        </article>
     );
 };
 

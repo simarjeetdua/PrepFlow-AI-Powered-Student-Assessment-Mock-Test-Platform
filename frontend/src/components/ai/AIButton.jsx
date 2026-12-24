@@ -1,7 +1,12 @@
 import { useState, useRef } from "react";
 import { Sparkles } from "lucide-react";
 
+import { useChat } from "../../context/ChatContext";
+
+import AssistantAvatar from "./AssistantAvatar";
+
 const AIButton = ({ onClick, position, onPositionChange }) => {
+    const { config } = useChat();
     const [isDragging, setIsDragging] = useState(false);
     const dragDataRef = useRef({
         isPointerDown: false,
@@ -118,13 +123,17 @@ const AIButton = ({ onClick, position, onPositionChange }) => {
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
-            aria-label="Open PrepFlow AI Tutor (Drag to reposition)"
-            title="PrepFlow AI Tutor — Click to open or drag to reposition"
+            aria-label={`Open ${config.assistantName}`}
+            title={`${config.assistantName}: click to open, drag to move`}
         >
             <div className="ai-launcher-icon-wrap" aria-hidden="true">
-                <Sparkles size={17} strokeWidth={2.2} />
+                {config.avatarUrl ? (
+                    <AssistantAvatar url={config.avatarUrl} />
+                ) : (
+                    <Sparkles size={17} strokeWidth={2.2} />
+                )}
             </div>
-            <span className="ai-launcher-title">AI Tutor</span>
+            <span className="ai-launcher-title">{config.assistantName}</span>
             <span className="ai-launcher-drag-grip" aria-hidden="true">
                 <span className="grip-dot" />
                 <span className="grip-dot" />

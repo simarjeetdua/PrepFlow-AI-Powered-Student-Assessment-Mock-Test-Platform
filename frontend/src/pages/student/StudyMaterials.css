@@ -3,8 +3,8 @@
     width: 100%;
     min-height: 100%;
     padding: 28px 30px;
-    background: #f7f8fc;
-    color: #172033;
+    background: var(--bg-page);
+    color: var(--text-primary);
 }
 
 /* Header */
@@ -21,19 +21,19 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #5145e5;
+    color: var(--brand-indigo-dark);
 }
 
 .study-heading h1 {
     margin: 0;
-    color: #172033;
+    color: var(--text-primary);
     font-size: 28px;
     font-weight: 750;
 }
 
 .study-header p {
     margin: 9px 0 0;
-    color: #78849b;
+    color: var(--text-secondary);
     font-size: 15px;
     line-height: 1.6;
 }
@@ -47,7 +47,7 @@
     border: 1px solid #dedffc;
     border-radius: 10px;
     background: #fff;
-    color: #5145e5;
+    color: var(--brand-indigo-dark);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -73,7 +73,7 @@
     min-width: 230px;
     padding: 20px 25px;
     margin-bottom: 25px;
-    border: 1px solid #e7eaf1;
+    border: 1px solid var(--border-subtle);
     border-radius: 15px;
     background: #fff;
     box-shadow: 0 3px 12px rgba(20, 30, 60, 0.035);
@@ -86,18 +86,18 @@
     width: 53px;
     height: 53px;
     border-radius: 13px;
-    background: #eeedff;
-    color: #5549ed;
+    background: var(--brand-indigo-light);
+    color: var(--brand-indigo-dark);
 }
 
 .study-summary span {
-    color: #78849b;
+    color: var(--text-secondary);
     font-size: 13px;
 }
 
 .study-summary h2 {
     margin: 5px 0 0;
-    color: #172033;
+    color: var(--text-primary);
     font-size: 25px;
     font-weight: 750;
 }
@@ -121,7 +121,7 @@
     border: 1px solid #e0e5ef;
     border-radius: 11px;
     background: #fff;
-    color: #8994a8;
+    color: var(--text-muted);
 }
 
 .study-search {
@@ -139,7 +139,7 @@
     border: none;
     outline: none;
     background: transparent;
-    color: #172033;
+    color: var(--text-primary);
     font-size: 14px;
 }
 
@@ -174,7 +174,7 @@
     flex-direction: column;
     min-width: 0;
     padding: 22px;
-    border: 1px solid #e7eaf1;
+    border: 1px solid var(--border-subtle);
     border-radius: 16px;
     background: #fff;
     box-shadow: 0 3px 12px rgba(20, 30, 60, 0.035);
@@ -200,8 +200,8 @@
     width: 52px;
     height: 52px;
     border-radius: 13px;
-    background: #eeedff;
-    color: #5549ed;
+    background: var(--brand-indigo-light);
+    color: var(--brand-indigo-dark);
 }
 
 .study-pdf-badge {
@@ -220,14 +220,14 @@
 .study-subject {
     display: inline-block;
     margin-bottom: 9px;
-    color: #5549ed;
+    color: var(--brand-indigo-dark);
     font-size: 12px;
     font-weight: 650;
 }
 
 .study-card-content h3 {
     margin: 0 0 9px;
-    color: #172033;
+    color: var(--text-primary);
     font-size: 17px;
     font-weight: 700;
     line-height: 1.5;
@@ -237,7 +237,7 @@
 .study-card-content p {
     min-height: 42px;
     margin: 0;
-    color: #78849b;
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 1.65;
     overflow-wrap: anywhere;
@@ -269,7 +269,7 @@
     min-height: 42px;
     border: none;
     border-radius: 9px;
-    background: #5549ed;
+    background: var(--brand-indigo-dark);
     color: #fff;
     font-size: 13px;
     font-weight: 650;
@@ -290,7 +290,7 @@
     border: 1px solid #dedffc;
     border-radius: 9px;
     background: #fff;
-    color: #5549ed;
+    color: var(--brand-indigo-dark);
     cursor: pointer;
     transition: 0.2s ease;
 }
@@ -341,7 +341,7 @@
     justify-content: center;
     min-height: 300px;
     padding: 30px;
-    border: 1px solid #e7eaf1;
+    border: 1px solid var(--border-subtle);
     border-radius: 15px;
     background: #fff;
     text-align: center;
@@ -349,13 +349,13 @@
 
 .study-state h3 {
     margin: 17px 0 7px;
-    color: #172033;
+    color: var(--text-primary);
     font-size: 18px;
 }
 
 .study-state p {
     margin: 0;
-    color: #8994a8;
+    color: var(--text-muted);
     font-size: 14px;
     line-height: 1.6;
 }
@@ -367,8 +367,8 @@
     width: 65px;
     height: 65px;
     border-radius: 17px;
-    background: #eeedff;
-    color: #5549ed;
+    background: var(--brand-indigo-light);
+    color: var(--brand-indigo-dark);
 }
 
 .study-clear-btn {
@@ -376,7 +376,7 @@
     padding: 10px 17px;
     border: none;
     border-radius: 9px;
-    background: #5549ed;
+    background: var(--brand-indigo-dark);
     color: #fff;
     font-weight: 600;
     cursor: pointer;
@@ -400,7 +400,7 @@
 
 .study-results-count {
     margin-top: 23px;
-    color: #8994a8;
+    color: var(--text-muted);
     font-size: 13px;
     text-align: right;
 }

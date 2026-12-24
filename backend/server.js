@@ -3,6 +3,7 @@ import "dotenv/config";
 
 import app from "./app.js";
 import connectDB from "./config/db.js";
+import { closeMcpClients } from "./mcp/clients/mcpClient.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -16,6 +17,7 @@ const startServer = async () => {
 
         const shutdown = () => {
             console.log("Shutting down server...");
+            void closeMcpClients();
 
             server.close(() => {
                 console.log("Server closed.");

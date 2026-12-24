@@ -10,11 +10,10 @@ import {
 import api from "../../services/api";
 
 import ScoreCard from "../../components/result/ScoreCard";
-import ResultSummary from "../../components/result/ResultSummary";
 import AnswerReview from "../../components/result/AnswerReview";
 
 const TestResult = () => {
-    const { id, resultId } = useParams();
+    const { resultId } = useParams();
     const navigate = useNavigate();
 
     const [result, setResult] = useState(null);
@@ -136,8 +135,7 @@ const TestResult = () => {
     // Backend result data
     const testId =
         result.mockTest?._id ||
-        result.mockTest ||
-        id;
+        result.mockTest;
 
     const duration =
         result.timeTaken ?? 0;
@@ -174,32 +172,13 @@ const TestResult = () => {
 
             {/* Score Card */}
             <ScoreCard
-                score={result.score}
-                totalQuestions={
-                    result.totalQuestions
-                }
-                correctAnswers={
-                    result.correctAnswers
-                }
-                testId={testId}
-            />
-
-            {/* Result Summary */}
-            <ResultSummary
-                score={result.score}
-                totalQuestions={
-                    result.totalQuestions
-                }
-                correctAnswers={
-                    result.correctAnswers
-                }
-                incorrectAnswers={
-                    result.incorrectAnswers
-                }
-                unanswered={
-                    result.unanswered
-                }
+                percentage={Math.round(result.percentage ?? 0)}
+                totalQuestions={result.totalQuestions}
+                correctAnswers={result.correctAnswers}
+                incorrectAnswers={result.incorrectAnswers}
+                unanswered={result.unanswered}
                 duration={duration}
+                testId={testId}
             />
 
             {/* Answer Review */}

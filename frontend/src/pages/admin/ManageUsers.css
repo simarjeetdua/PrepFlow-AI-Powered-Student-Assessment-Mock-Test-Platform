@@ -25,21 +25,21 @@
   font-weight: 800;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #6366f1;
+  color: var(--brand-indigo);
   margin-bottom: 6px;
 }
 
 .manage-users-header h1 {
   font-size: 26px;
   font-weight: 800;
-  color: #172033;
+  color: var(--text-primary);
   margin: 0 0 6px;
   letter-spacing: -0.5px;
 }
 
 .manage-users-header p {
   font-size: 14px;
-  color: #718096;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -49,7 +49,7 @@
   align-items: center;
   gap: 8px;
   padding: 9px 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   background: #ffffff;
   font-size: 13px;
@@ -132,13 +132,13 @@
 
 .manage-users-stat-card p {
   font-size: 12px;
-  color: #718096;
+  color: var(--text-secondary);
   margin: 0 0 4px;
 }
 
 .manage-users-stat-card strong {
   font-size: 24px;
-  color: #172033;
+  color: var(--text-primary);
   font-weight: 750;
 }
 
@@ -150,8 +150,8 @@
   place-items: center;
   flex-shrink: 0;
   border-radius: 12px;
-  background: #eeeeff;
-  color: #4f46e5;
+  background: var(--brand-indigo-light);
+  color: var(--brand-indigo-dark);
 }
 
 .manage-users-stat-icon.students {
@@ -181,13 +181,13 @@
 .manage-users-panel h2 {
   font-size: 16px;
   font-weight: 700;
-  color: #172033;
+  color: var(--text-primary);
   margin: 0 0 4px;
 }
 
 .manage-users-panel > div p {
   font-size: 13px;
-  color: #718096;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -217,14 +217,14 @@
   flex: 1;
   max-width: 320px;
   padding: 9px 13px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   background: #ffffff;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .manage-users-search:focus-within {
-  border-color: #6366f1;
+  border-color: var(--brand-indigo);
   box-shadow: 0 0 0 3px rgb(99 102 241 / 12%);
 }
 
@@ -234,20 +234,20 @@
   background: transparent;
   flex: 1;
   font-size: 14px;
-  color: #172033;
+  color: var(--text-primary);
 }
 
 .manage-users-search input::placeholder {
-  color: #9ca3af;
+  color: var(--text-muted);
 }
 
 /* ── Role Filter ─────────────────────────────────────────── */
 .manage-users-role-filter {
   padding: 9px 13px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   font-size: 14px;
-  color: #172033;
+  color: var(--text-primary);
   background: #ffffff;
   outline: none;
   cursor: pointer;
@@ -255,7 +255,7 @@
 }
 
 .manage-users-role-filter:focus {
-  border-color: #6366f1;
+  border-color: var(--brand-indigo);
   box-shadow: 0 0 0 3px rgb(99 102 241 / 12%);
 }
 
@@ -276,7 +276,7 @@
   padding: 11px 16px;
   font-size: 11px;
   font-weight: 700;
-  color: #9ca3af;
+  color: var(--text-muted);
   letter-spacing: 0.8px;
   border-bottom: 2px solid #f0f1f5;
   text-transform: uppercase;
@@ -305,7 +305,7 @@
   align-items: center;
   gap: 12px;
   padding: 60px 20px;
-  color: #9ca3af;
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -338,7 +338,7 @@
 
 .manage-users-user-cell strong {
   font-size: 14px;
-  color: #172033;
+  color: var(--text-primary);
 }
 
 /* ── Avatar ──────────────────────────────────────────────── */
@@ -346,8 +346,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #eeeeff;
-  color: #4f46e5;
+  background: var(--brand-indigo-light);
+  color: var(--brand-indigo-dark);
   font-size: 14px;
   font-weight: 700;
   display: grid;
@@ -361,12 +361,12 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #718096;
+  color: var(--text-secondary);
 }
 
 .manage-users-email svg {
   flex-shrink: 0;
-  color: #9ca3af;
+  color: var(--text-muted);
 }
 
 /* ── Role Badge ──────────────────────────────────────────── */
@@ -399,7 +399,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #9ca3af;
+  color: var(--text-muted);
   font-size: 13px;
 }
 

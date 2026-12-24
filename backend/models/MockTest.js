@@ -14,6 +14,14 @@ const mockTestSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // Optional: tests created before this field existed have no subject.
+    subject: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "",
+    },
+
     duration: {
       type: Number,
       required: true,
@@ -41,6 +49,15 @@ const mockTestSchema = new mongoose.Schema(
         type: mongoose.Schema.Types.ObjectId,
         ref: "Student",
         
+    },
+
+    // Set only on practice tests the AI assistant wrote for one user.
+    // Nobody else can see or take them.
+    generatedFor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Student",
+      default: null,
+      index: true,
     },
   },
   {

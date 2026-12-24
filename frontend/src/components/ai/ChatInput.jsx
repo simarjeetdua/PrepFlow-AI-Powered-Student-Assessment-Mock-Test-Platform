@@ -1,50 +1,48 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 
-const ChatInput = ({ onSend, loading = false }) => {
+const MAX_LENGTH = 4000;
+
+const ChatInput = ({ onSend, disabled, placeholder }) => {
     const [message, setMessage] = useState("");
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        if (!message.trim() || disabled) return;
 
-        const trimmedMessage = message.trim();
-
-        if (!trimmedMessage || loading) {
-            return;
-        }
-
-        onSend(trimmedMessage);
-
+        onSend(message);
         setMessage("");
     };
 
-    const handleKeyDown = (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            handleSubmit(e);
+    const handleKeyDown = (event) => {
+        // isComposing: Enter confirms a word when typing Hindi with an IME.
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+        ) {
+            handleSubmit(event);
         }
     };
 
     return (
-        <form
-            className="ai-input-container"
-            onSubmit={handleSubmit}
-        >
+        <form className="ai-input-container" onSubmit={handleSubmit}>
             <textarea
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={(event) => setMessage(event.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask me anything..."
-                disabled={loading}
+                placeholder={placeholder}
+                aria-label="Message"
+                maxLength={MAX_LENGTH}
                 rows={1}
             />
 
             <button
                 type="submit"
-                disabled={!message.trim() || loading}
+                disabled={!message.trim() || disabled}
                 aria-label="Send message"
             >
-                <Send size={18} />
+                <Send size={17} />
             </button>
         </form>
     );

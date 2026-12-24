@@ -6,6 +6,8 @@ const TestNavigation = ({
     onPrevious,
     onNext,
     onSubmit,
+    alwaysShowSubmit = false,
+    submitting = false,
 }) => {
     const isFirstQuestion = currentQuestion === 0;
     const isLastQuestion = currentQuestion === totalQuestions - 1;
@@ -40,11 +42,12 @@ const TestNavigation = ({
             </div>
 
             {/* Next / Submit Button */}
-            {isLastQuestion ? (
+            {isLastQuestion || alwaysShowSubmit ? (
                 <button
                     type="button"
                     className="test-nav-button submit-test-button"
                     onClick={onSubmit}
+                    disabled={submitting}
                 >
                     Submit Test
                     <Send size={17} />

@@ -4,11 +4,11 @@
    ============================================================ */
 
 .admin-layout {
-  --admin-primary: #6366f1;
-  --admin-primary-dark: #4f46e5;
-  --admin-text: #172033;
-  --admin-muted: #718096;
-  --admin-border: #e5e7eb;
+  --admin-primary: var(--brand-indigo);
+  --admin-primary-dark: var(--brand-indigo-dark);
+  --admin-text: var(--text-primary);
+  --admin-muted: var(--text-secondary);
+  --admin-border: var(--border-subtle);
   --admin-surface: #ffffff;
   --admin-background: #f8fafc;
 

@@ -11,6 +11,8 @@ import api from "../../services/api";
 import TestTimer from "../../components/mocktest/TestTimer";
 import TestProgress from "../../components/mocktest/TestProgress";
 import QuestionCard from "../../components/mocktest/QuestionCard";
+import QuestionPalette from "../../components/mocktest/QuestionPalette";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import TestNavigation from "../../components/mocktest/TestNavigation";
 
 const TakeTest = () => {
@@ -24,9 +26,11 @@ const TakeTest = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const [confirming, setConfirming] = useState(false);
+    const [timeUp, setTimeUp] = useState(false);
 
     // Track when the test started
-    const [testStartedAt] = useState(Date.now());
+    const [testStartedAt] = useState(() => Date.now());
 
     // Fetch test and questions
     useEffect(() => {
@@ -72,6 +76,10 @@ const TakeTest = () => {
 
     // Select answer
     const handleAnswerSelect = (answer) => {
+        if (timeUp || submitting) {
+            return;
+        }
+
         setAnswers((previousAnswers) => ({
             ...previousAnswers,
             [currentQuestion]: answer,
@@ -107,13 +115,7 @@ const TakeTest = () => {
             return;
         }
 
-        const confirmed = window.confirm(
-            "Are you sure you want to submit the test?"
-        );
-
-        if (!confirmed) {
-            return;
-        }
+        setConfirming(false);
 
         try {
             setSubmitting(true);
@@ -156,15 +158,6 @@ const TakeTest = () => {
                 )
             );
 
-            console.log(
-                "Submitting test:",
-                {
-                    testId: id,
-                    answers: formattedAnswers,
-                    timeTaken,
-                }
-            );
-
             // Send answers to backend
             const response = await api.post(
                 "/results",
@@ -173,11 +166,6 @@ const TakeTest = () => {
                     answers: formattedAnswers,
                     timeTaken,
                 }
-            );
-
-            console.log(
-                "Result response:",
-                response.data
             );
 
             const resultId =
@@ -212,9 +200,9 @@ const TakeTest = () => {
 
     // Timer finished
     const handleTimeUp = () => {
-        if (!submitting) {
-            handleSubmit();
-        }
+        // No confirmation here: the test ends when the clock does.
+        setTimeUp(true);
+        handleSubmit();
     };
 
     const answeredQuestions =
@@ -372,8 +360,16 @@ const TakeTest = () => {
                 }
             />
 
+            <QuestionPalette
+                total={questions.length}
+                current={currentQuestion}
+                answers={answers}
+                onSelect={setCurrentQuestion}
+            />
+
             {/* Question */}
             <QuestionCard
+                key={currentQuestion}
                 question={
                     currentQuestionData
                 }
@@ -400,8 +396,31 @@ const TakeTest = () => {
                     handlePrevious
                 }
                 onNext={handleNext}
-                onSubmit={handleSubmit}
+                onSubmit={() =>
+                    timeUp ? handleSubmit() : setConfirming(true)
+                }
+                alwaysShowSubmit={timeUp}
+                submitting={submitting}
             />
+
+            {confirming && (
+                <ConfirmDialog
+                    title="Submit your test?"
+                    confirmLabel="Submit test"
+                    cancelLabel="Keep working"
+                    onConfirm={handleSubmit}
+                    onCancel={() => setConfirming(false)}
+                >
+                    <p>
+                        {answeredQuestions === questions.length
+                            ? "You have answered every question."
+                            : `You still have ${
+                                  questions.length - answeredQuestions
+                              } unanswered.`}{" "}
+                        You cannot change your answers after submitting.
+                    </p>
+                </ConfirmDialog>
+            )}
 
             {/* Submission State */}
             {submitting && (

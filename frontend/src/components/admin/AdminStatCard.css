@@ -35,8 +35,8 @@
 }
 
 .admin-stat-blue .admin-stat-icon {
-  color: #4f46e5;
-  background: #eeeeff;
+  color: var(--brand-indigo-dark);
+  background: var(--brand-indigo-light);
 }
 
 .admin-stat-green .admin-stat-icon {
@@ -73,14 +73,14 @@
 
 .admin-stat-title {
   margin: 0 0 9px;
-  color: #718096;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 550;
 }
 
 .admin-stat-value {
   margin: 0;
-  color: #172033;
+  color: var(--text-primary);
   font-size: 32px;
   font-weight: 750;
   line-height: 1.2;

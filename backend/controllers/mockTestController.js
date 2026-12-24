@@ -1,9 +1,14 @@
 import MockTest from "../models/MockTest.js";
+import {
+    canManageTest,
+    canViewTest,
+    visibleTestsFilter,
+} from "../utils/mockTestAccess.js";
 
 // now we create the mocktest
 export const createMockTest = async (req, res) => {
     try {
-        const {title,description,duration,totalQuestions,difficulty,status,} = req.body;
+        const {title,description,subject,duration,totalQuestions,difficulty,status,} = req.body;
 
         if (!title ||!description ||!duration ||!totalQuestions ||!difficulty ||!status
         ) {
@@ -13,7 +18,7 @@ export const createMockTest = async (req, res) => {
             });
         }
 
-        const mockTest = await MockTest.create({title, description, duration,totalQuestions,difficulty,status, createdBy: req.student._id});
+        const mockTest = await MockTest.create({title, description, subject, duration,totalQuestions,difficulty,status, createdBy: req.student._id});
 
         res.status(201).json({
             success: true,
@@ -31,7 +36,7 @@ export const createMockTest = async (req, res) => {
 // fetching all mocktests by find()
 export const getAllMockTests = async (req, res) => {
     try {
-        const mockTests = await MockTest.find();
+        const mockTests = await MockTest.find(visibleTestsFilter(req.student));
 
         res.status(200).json({
             success: true,
@@ -51,7 +56,8 @@ export const getMockTestById = async (req, res) => {
     try {
         const mockTest = await MockTest.findById(req.params.id);
 
-        if (!mockTest) {
+        // Report hidden drafts as missing so their existence is not revealed.
+        if (!mockTest || !canViewTest(req.student, mockTest)) {
             return res.status(404).json({
                 success: false,
                 message: "Mock Test not found",
@@ -73,7 +79,7 @@ export const getMockTestById = async (req, res) => {
 // now we Update Mock Test by findByIdAndUpdate
 export const updateMockTest = async (req, res) => {
     try {
-        const {title,description,duration,totalQuestions,difficulty,status,} = req.body;
+        const {title,description,subject,duration,totalQuestions,difficulty,status,} = req.body;
 
         // now we Validate required fields
         if (!title || !description || !duration || !totalQuestions || !difficulty || !status)
@@ -84,8 +90,24 @@ export const updateMockTest = async (req, res) => {
             });
         }
 
+        const existingTest = await MockTest.findById(req.params.id);
+
+        if (!existingTest) {
+            return res.status(404).json({
+                success: false,
+                message: "Mock Test not found",
+            });
+        }
+
+        if (!canManageTest(req.student, existingTest)) {
+            return res.status(403).json({
+                success: false,
+                message: "You can only edit mock tests you created.",
+            });
+        }
+
         const mockTest = await MockTest.findByIdAndUpdate(req.params.id,
-            {title,description,duration,totalQuestions,difficulty,status},
+            {title,description,subject,duration,totalQuestions,difficulty,status},
             {
                 new: true,
                 runValidators: true,
@@ -115,6 +137,22 @@ export const updateMockTest = async (req, res) => {
 // Delete Mock Test
 export const deleteMockTest = async (req, res) => {
     try {
+        const existingTest = await MockTest.findById(req.params.id);
+
+        if (!existingTest) {
+            return res.status(404).json({
+                success: false,
+                message: "Mock Test not found",
+            });
+        }
+
+        if (!canManageTest(req.student, existingTest)) {
+            return res.status(403).json({
+                success: false,
+                message: "You can only delete mock tests you created.",
+            });
+        }
+
         const mockTest = await MockTest.findByIdAndDelete(req.params.id);
 
         if (!mockTest) {

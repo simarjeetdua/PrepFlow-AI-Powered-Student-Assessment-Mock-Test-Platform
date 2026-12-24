@@ -118,8 +118,8 @@ const RegisterForm = () => {
                         <Sparkles size={14} />
                     </div>
                     <div className="auth-badge-content">
-                        <span className="auth-badge-title">Free Tier Available</span>
-                        <span className="auth-badge-sub">Instant zero-cost setup</span>
+                        <span className="auth-badge-title">Study materials</span>
+                        <span className="auth-badge-sub">Notes and video lessons</span>
                     </div>
                     <span className="auth-badge-pulse-dot" />
                 </div>
@@ -129,8 +129,8 @@ const RegisterForm = () => {
                         <CheckCircle2 size={14} />
                     </div>
                     <div className="auth-badge-content">
-                        <span className="auth-badge-title">Verified Question Bank</span>
-                        <span className="auth-badge-sub">10,000+ curated assessments</span>
+                        <span className="auth-badge-title">Timed mock tests</span>
+                        <span className="auth-badge-sub">Practise under exam conditions</span>
                     </div>
                 </div>
 
@@ -139,8 +139,8 @@ const RegisterForm = () => {
                         <BookOpen size={14} />
                     </div>
                     <div className="auth-badge-content">
-                        <span className="auth-badge-title">Personalized AI Tutor</span>
-                        <span className="auth-badge-sub">24/7 interactive guidance</span>
+                        <span className="auth-badge-title">AI Tutor</span>
+                        <span className="auth-badge-sub">Ask about any concept</span>
                     </div>
                 </div>
 
@@ -299,7 +299,7 @@ const RegisterForm = () => {
                         {/* Security Assurance */}
                         <div className="auth-footer-shield">
                             <ShieldCheck size={14} />
-                            <span>Protected with 256-bit TLS enterprise security</span>
+                            <span>Passwords are stored hashed, never as plain text</span>
                         </div>
                     </div>
                 </div>

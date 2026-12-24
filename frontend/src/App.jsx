@@ -7,7 +7,6 @@ import {
 } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
-import { ChatProvider } from "./context/ChatContext";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
@@ -42,7 +41,6 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <ChatProvider>
           <Routes>
             {/* Public routes */}
             <Route path="/login" element={<Login />} />
@@ -135,7 +133,6 @@ function App() {
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </ChatProvider>
       </AuthProvider>
     </BrowserRouter>
   );

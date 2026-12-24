@@ -23,6 +23,7 @@ const MockTestCard = ({ test }) => {
         totalQuestions = 0,
         difficulty = "Easy",
         status = "Published",
+        generatedFor,
     } = test;
 
     const testId = _id || id;
@@ -53,6 +54,10 @@ const MockTestCard = ({ test }) => {
                         <span className={`status-badge-dot ${isPublished ? "published" : "draft"}`} />
                         {isPublished ? "Published" : (status || "Draft")}
                     </span>
+
+                    {generatedFor && (
+                        <span className="practice-badge">Made for you</span>
+                    )}
                 </div>
 
                 <div className="mock-test-card-icon-pill" aria-hidden="true">

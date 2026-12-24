@@ -87,8 +87,6 @@ const LoginForm = () => {
 
             if (role === "admin") {
                 navigate("/admin", { replace: true });
-            } else if (role === "teacher") {
-                navigate("/teacher", { replace: true });
             } else {
                 navigate("/dashboard", { replace: true });
             }
@@ -132,8 +130,8 @@ const LoginForm = () => {
                         <Sparkles size={14} />
                     </div>
                     <div className="auth-badge-content">
-                        <span className="auth-badge-title">AI Adaptive Practice</span>
-                        <span className="auth-badge-sub">Real-time dynamic difficulty</span>
+                        <span className="auth-badge-title">AI Tutor</span>
+                        <span className="auth-badge-sub">Ask about any concept</span>
                     </div>
                     <span className="auth-badge-pulse-dot" />
                 </div>
@@ -143,8 +141,8 @@ const LoginForm = () => {
                         <ShieldCheck size={14} />
                     </div>
                     <div className="auth-badge-content">
-                        <span className="auth-badge-title">SOC2 & 256-bit SSL</span>
-                        <span className="auth-badge-sub">Enterprise grade security</span>
+                        <span className="auth-badge-title">Private progress</span>
+                        <span className="auth-badge-sub">Your results, your account</span>
                     </div>
                 </div>
 
@@ -153,8 +151,8 @@ const LoginForm = () => {
                         <Zap size={14} />
                     </div>
                     <div className="auth-badge-content">
-                        <span className="auth-badge-title">Instant Proctoring</span>
-                        <span className="auth-badge-sub">Sub-second test validation</span>
+                        <span className="auth-badge-title">Instant results</span>
+                        <span className="auth-badge-sub">Scored as soon as you submit</span>
                     </div>
                 </div>
 
@@ -165,7 +163,7 @@ const LoginForm = () => {
                         <div style={{ textAlign: "center" }}>
                             <div className="auth-card-pill-tag">
                                 <span className="auth-card-pill-dot" />
-                                <span>PrepFlow Cloud • v2.0</span>
+                                <span>Student assessment platform</span>
                             </div>
                         </div>
 
@@ -282,7 +280,7 @@ const LoginForm = () => {
                         {/* Security Assurance */}
                         <div className="auth-footer-shield">
                             <ShieldCheck size={14} />
-                            <span>Encrypted with AES-256 GCM authentication</span>
+                            <span>Passwords are stored hashed, never as plain text</span>
                         </div>
                     </div>
                 </div>
@@ -290,13 +288,13 @@ const LoginForm = () => {
                 {/* Mobile Features Strip (visible below card on smaller screens) */}
                 <div className="auth-mobile-features-strip" aria-hidden="true">
                     <span className="auth-mobile-feature-pill">
-                        <Sparkles size={12} style={{ color: "#818cf8" }} /> AI Adaptive
+                        <Sparkles size={12} style={{ color: "#818cf8" }} /> AI Tutor
                     </span>
                     <span className="auth-mobile-feature-pill">
-                        <ShieldCheck size={12} style={{ color: "#34d399" }} /> 256-bit SSL
+                        <ShieldCheck size={12} style={{ color: "#34d399" }} /> Private progress
                     </span>
                     <span className="auth-mobile-feature-pill">
-                        <Zap size={12} style={{ color: "#c084fc" }} /> Fast Sync
+                        <Zap size={12} style={{ color: "#c084fc" }} /> Instant results
                     </span>
                 </div>
             </div>

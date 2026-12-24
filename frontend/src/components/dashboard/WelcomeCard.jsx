@@ -1,25 +1,33 @@
-import { ArrowRight, Sparkles, Compass } from "lucide-react";
+import { ArrowRight, Compass, Sparkles, Target } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const WelcomeCard = ({ name = "Student" }) => {
+const getGreeting = () => {
+    const hour = new Date().getHours();
+
+    if (hour < 12) return "Good morning";
+    if (hour < 17) return "Good afternoon";
+    return "Good evening";
+};
+
+const WelcomeCard = ({ name = "Student", focusTest }) => {
     const navigate = useNavigate();
 
-    const handleStartTest = () => {
-        navigate("/mock-tests");
-    };
-
     return (
-        <div className="welcome-card">
+        <section className="welcome-card">
             <div className="welcome-content">
                 <div className="welcome-badge">
                     <Sparkles size={14} className="welcome-sparkle" />
-                    <span>Academic Preparation</span>
+                    <span>Your learning dashboard</span>
                 </div>
 
                 <div className="welcome-text">
-                    <h1>Welcome back, {name}!</h1>
+                    <h1>
+                        {getGreeting()}, {name.split(" ")[0]}
+                    </h1>
                     <p className="welcome-description">
-                        Track your progress, explore curated study materials, and take timed assessments to test your readiness.
+                        {focusTest
+                            ? "Here is how your preparation is going, and the test that would benefit most from another try."
+                            : "Take a timed test to see your scores, trends and strengths appear here."}
                     </p>
                 </div>
 
@@ -27,12 +35,12 @@ const WelcomeCard = ({ name = "Student" }) => {
                     <button
                         type="button"
                         className="welcome-button"
-                        onClick={handleStartTest}
+                        onClick={() => navigate("/mock-tests")}
                     >
                         <span>Take a Mock Test</span>
                         <ArrowRight size={17} className="welcome-arrow-icon" />
                     </button>
-                    
+
                     <button
                         type="button"
                         className="welcome-secondary-button"
@@ -44,11 +52,24 @@ const WelcomeCard = ({ name = "Student" }) => {
                 </div>
             </div>
 
-            <div className="welcome-graphic" aria-hidden="true">
-                <div className="welcome-graphic-glow" />
-                <div className="welcome-graphic-circle" />
-            </div>
-        </div>
+            {focusTest && (
+                <button
+                    type="button"
+                    className="welcome-focus"
+                    onClick={() => navigate(`/mock-tests/${focusTest.id}`)}
+                >
+                    <span className="welcome-focus-label">
+                        <Target size={14} />
+                        Focus next
+                    </span>
+                    <strong>{focusTest.title}</strong>
+                    <span className="welcome-focus-meta">
+                        Average {focusTest.average}%
+                        <ArrowRight size={15} />
+                    </span>
+                </button>
+            )}
+        </section>
     );
 };
 

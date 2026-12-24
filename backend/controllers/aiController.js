@@ -1,160 +1,199 @@
-import dotenv from "dotenv";
-
-dotenv.config();
-
-import { ChatMistralAI } from "@langchain/mistralai";
-import { TavilySearch } from "@langchain/tavily";
 import {
-    HumanMessage,
-    SystemMessage,
-} from "@langchain/core/messages";
+    getAssistantConfig,
+    removeAssistantAvatar,
+    setAssistantAvatar,
+    updateAssistantConfig,
+} from "../services/assistantConfigService.js";
+import { handleChatMessage } from "../services/assistantService.js";
+import {
+    createConversation,
+    deleteConversation,
+    getConversation,
+    getMessages,
+    getUserConversations,
+    renameConversation,
+} from "../services/conversationService.js";
+import {
+    deleteAllMemories,
+    deleteMemory,
+    getAllMemories,
+    updateMemory,
+} from "../services/memoryService.js";
+import ApiError from "../utils/ApiError.js";
 
-const model = new ChatMistralAI({
-    model: "mistral-small-latest",
-    temperature: 0.3,
-    apiKey: process.env.MISTRAL_API_KEY,
-});
+const MAX_MESSAGE_LENGTH = 4000;
+const HEARTBEAT_MS = 15_000;
 
-const tavily = new TavilySearch({
-    maxResults: 3,
-    apiKey: process.env.TAVILY_API_KEY,
-});
+// Expected errors keep their message; anything else stays in our logs.
+const toClientError = (error) => {
+    if (error instanceof ApiError) {
+        return { status: error.statusCode, message: error.message };
+    }
 
-export const chatWithAI = async (req, res) => {
+    console.error("AI request failed:", error);
+    return {
+        status: 500,
+        message: "The assistant is not available right now. Please try again.",
+    };
+};
+
+// Every handler gets the user id from the verified login only.
+const handle = (action) => async (req, res) => {
     try {
-        const { message } = req.body;
-
-        if (!message || !message.trim()) {
-            return res.status(400).json({
-                success: false,
-                message: "Message is required",
-            });
-        }
-
-        console.log("AI Message:", message);
-
-        /*
-         * First ask Mistral whether the user needs
-         * current/web information.
-         */
-        const classificationResponse = await model.invoke([
-            new SystemMessage(
-                `You are a routing assistant.
-
-Decide whether the user's question requires current or web-based information.
-
-Return ONLY:
-SEARCH
-or
-NO_SEARCH
-
-Use SEARCH for things such as:
-- current news
-- current prices
-- latest technologies
-- recent events
-- current company information
-- live/current information
-
-Use NO_SEARCH for:
-- programming concepts
-- DBMS
-- operating systems
-- computer networks
-- mathematics
-- general explanations
-- coding help
-- interview preparation
-- questions that do not require current information.`
-            ),
-            new HumanMessage(message),
-        ]);
-
-        const decision =
-            classificationResponse.content
-                ?.toString()
-                .trim()
-                .toUpperCase();
-
-        let context = "";
-
-        /*
-         * Use Tavily only when web information
-         * is actually required.
-         */
-        if (decision.includes("SEARCH")) {
-            try {
-                console.log("Tavily search:", message);
-
-                const searchResponse =
-                    await tavily.invoke({
-                        query: message,
-                    });
-
-                context = JSON.stringify(searchResponse);
-
-                console.log("Tavily search completed");
-            } catch (searchError) {
-                console.error(
-                    "Tavily Error:",
-                    searchError.message
-                );
-
-                // Continue without web results
-                context = "";
-            }
-        }
-
-        /*
-         * Generate the final answer.
-         */
-        const finalResponse = await model.invoke([
-            new SystemMessage(
-                `You are an AI assistant inside a Student Mock Test Management System.
-
-Your job is to help students with:
-- DBMS
-- SQL
-- Operating Systems
-- Computer Networks
-- Data Structures and Algorithms
-- Programming
-- Cloud Computing
-- AI/ML
-- Software Engineering
-- Mock test preparation
-- Interview preparation
-- General academic questions
-
-Give clear, accurate and easy-to-understand answers.
-
-If web search results are provided, use them when relevant.
-Do not claim that you searched the web if no search results were provided.
-
-Web search context:
-${context || "No web search was used."}`
-            ),
-            new HumanMessage(message),
-        ]);
-
-        return res.status(200).json({
-            success: true,
-            reply: finalResponse.content?.toString() || "No response generated.",
-        });
-
+        const data = await action(req, req.student._id.toString());
+        res.status(200).json({ success: true, ...data });
     } catch (error) {
-        console.error(
-            "AI Controller Error:",
-            error
-        );
-
-        return res.status(500).json({
-            success: false,
-            message: "AI service error",
-            error:
-                process.env.NODE_ENV === "development"
-                    ? error.message
-                    : undefined,
-        });
+        const { status, message } = toClientError(error);
+        res.status(status).json({ success: false, message });
     }
 };
+
+const readChatRequest = (body) => {
+    const { message, conversationId } = body ?? {};
+
+    if (typeof message !== "string" || !message.trim()) {
+        throw new ApiError("Message is required", 400);
+    }
+    if (message.length > MAX_MESSAGE_LENGTH) {
+        throw new ApiError(
+            `Message must be ${MAX_MESSAGE_LENGTH} characters or fewer`,
+            400
+        );
+    }
+
+    return { message: message.trim(), conversationId };
+};
+
+// --------------------------------------------------
+// Chat
+// --------------------------------------------------
+
+// Complete answer in one JSON response.
+export const chatWithAI = handle(async (req) => {
+    const { conversation, message } = await handleChatMessage({
+        user: req.student,
+        ...readChatRequest(req.body),
+    });
+
+    return { reply: message.content, conversation, message };
+});
+
+// Same work, but progress and text are sent while they are produced.
+export const streamChatWithAI = async (req, res) => {
+    let request;
+
+    try {
+        request = readChatRequest(req.body);
+    } catch (error) {
+        const { status, message } = toClientError(error);
+        return res.status(status).json({ success: false, message });
+    }
+
+    res.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-transform",
+        // Stops nginx from collecting the whole answer first.
+        "X-Accel-Buffering": "no",
+    });
+
+    // If the user leaves, the answer is still finished and saved.
+    const send = (event) => {
+        if (!res.destroyed) res.write(`data: ${JSON.stringify(event)}\n\n`);
+    };
+    const heartbeat = setInterval(() => {
+        if (!res.destroyed) res.write(": waiting\n\n");
+    }, HEARTBEAT_MS);
+
+    try {
+        const { message } = await handleChatMessage({
+            user: req.student,
+            ...request,
+            onEvent: send,
+        });
+        send({ type: "done", message });
+    } catch (error) {
+        const { status, message } = toClientError(error);
+        send({ type: "error", status, message });
+    } finally {
+        clearInterval(heartbeat);
+        res.end();
+    }
+};
+
+// --------------------------------------------------
+// Conversations
+// --------------------------------------------------
+
+export const listConversations = handle(async (_req, userId) => ({
+    conversations: await getUserConversations(userId),
+}));
+
+export const addConversation = handle(async (req, userId) => {
+    const title = req.body?.title;
+
+    return {
+        conversation: await createConversation(
+            userId,
+            typeof title === "string" && title.trim() ? title : undefined
+        ),
+    };
+});
+
+export const readConversation = handle(async (req, userId) => ({
+    conversation: await getConversation(userId, req.params.id),
+    ...(await getMessages(userId, req.params.id, { before: req.query.before })),
+}));
+
+export const editConversation = handle(async (req, userId) => ({
+    conversation: await renameConversation(
+        userId,
+        req.params.id,
+        req.body?.title
+    ),
+}));
+
+export const removeConversation = handle(async (req, userId) => {
+    await deleteConversation(userId, req.params.id);
+    return { message: "Conversation deleted." };
+});
+
+// --------------------------------------------------
+// Memories
+// --------------------------------------------------
+
+export const listMemories = handle(async (_req, userId) => ({
+    memories: await getAllMemories(userId),
+}));
+
+export const editMemory = handle(async (req, userId) => ({
+    memory: await updateMemory(userId, req.params.id, req.body?.content),
+}));
+
+export const removeMemory = handle(async (req, userId) => {
+    await deleteMemory(userId, req.params.id);
+    return { message: "Memory deleted." };
+});
+
+export const removeAllMemories = handle(async (_req, userId) => ({
+    deleted: await deleteAllMemories(userId),
+}));
+
+// --------------------------------------------------
+// Assistant settings
+// --------------------------------------------------
+
+export const readAssistantConfig = handle(async (_req, userId) => ({
+    config: await getAssistantConfig(userId),
+}));
+
+export const editAssistantConfig = handle(async (req, userId) => ({
+    config: await updateAssistantConfig(userId, req.body),
+}));
+
+export const uploadAvatar = handle(async (req, userId) => ({
+    config: await setAssistantAvatar(userId, req.file),
+}));
+
+export const removeAvatar = handle(async (_req, userId) => ({
+    config: await removeAssistantAvatar(userId),
+}));

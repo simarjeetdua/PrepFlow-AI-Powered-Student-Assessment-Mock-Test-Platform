@@ -13,7 +13,7 @@ const Unauthorized = () => {
 
     const handlePrimaryAction = () => {
         if (token) {
-            navigate("/dashboard");
+            navigate("/");
         } else {
             navigate("/login");
         }
@@ -31,12 +31,12 @@ const Unauthorized = () => {
 
                 {/* Error Code */}
                 <span className="unauthorized-code">
-                    401
+                    403
                 </span>
 
                 {/* Message */}
                 <h1>
-                    Unauthorized Access
+                    Access denied
                 </h1>
 
                 <p>

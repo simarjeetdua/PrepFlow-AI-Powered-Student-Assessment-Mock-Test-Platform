@@ -33,3 +33,7 @@ PrepFlow/
 ├── frontend/
 ├── backend/
 └── README.md
+
+## AI Assistant
+
+See [docs/ai-assistant.md](docs/ai-assistant.md) for the agents, security model, API and setup.

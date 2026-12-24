@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+    AlertCircle,
     ClipboardList,
-    Trophy,
-    Target,
     Clock,
+    RefreshCw,
+    Target,
+    Trophy,
 } from "lucide-react";
 
 import api from "../services/api";
@@ -12,282 +14,294 @@ import WelcomeCard from "../components/dashboard/WelcomeCard";
 import StatCard from "../components/dashboard/StatCard";
 import RecentTests from "../components/dashboard/RecentTests";
 import PerformanceCard from "../components/dashboard/PerformanceCard";
+import ScoreTrendChart from "../components/dashboard/ScoreTrendChart";
 
-const Dashboard = () => {
-    const [student, setStudent] = useState(null);
-    const [results, setResults] = useState([]);
-    const [loading, setLoading] = useState(true);
+const DAY = 24 * 60 * 60 * 1000;
 
-    useEffect(() => {
-        const fetchDashboardData = async () => {
-            try {
-                // -----------------------------
-                // 1. Fetch Student Profile
-                // -----------------------------
-                const profileResponse =
-                    await api.get("/students/profile");
+const RANGES = [
+    { id: "week", label: "7 days", days: 7 },
+    { id: "month", label: "30 days", days: 30 },
+    { id: "all", label: "All time", days: null },
+];
 
-                if (profileResponse.data.student) {
-                    setStudent(profileResponse.data.student);
+const formatPercent = (value) => `${Math.round(value)}%`;
 
-                    localStorage.setItem(
-                        "student",
-                        JSON.stringify(profileResponse.data.student)
-                    );
-                }
+const formatDuration = (value) => {
+    const minutes = Math.round(value);
 
-                // -----------------------------
-                // 2. Fetch Student Test Results
-                // -----------------------------
-                const resultsResponse =
-                    await api.get("/results/my");
+    return minutes < 60
+        ? `${minutes} min`
+        : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+};
 
-                console.log(
-                    "Dashboard Results:",
-                    resultsResponse.data
-                );
+const average = (values) =>
+    values.length
+        ? Math.round(
+              values.reduce((total, value) => total + value, 0) / values.length
+          )
+        : 0;
 
-                setResults(
-                    resultsResponse.data.results || []
-                );
+const readStoredStudent = () => {
+    try {
+        return JSON.parse(localStorage.getItem("student"));
+    } catch {
+        return null;
+    }
+};
 
-            } catch (error) {
-                console.error(
-                    "Failed to fetch dashboard data:",
-                    error
-                );
-
-                // Fallback to locally stored student
-                const storedStudent =
-                    localStorage.getItem("student");
-
-                if (storedStudent) {
-                    try {
-                        setStudent(
-                            JSON.parse(storedStudent)
-                        );
-                    } catch (parseError) {
-                        console.error(
-                            "Failed to parse student data:",
-                            parseError
-                        );
-                    }
-                }
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchDashboardData();
-    }, []);
-
-    // ---------------------------------
-    // Student Name
-    // ---------------------------------
-
-    const studentName =
-        student?.name || "Student";
-
-    // ---------------------------------
-    // Dashboard Statistics
-    // ---------------------------------
-
-    const testsAttempted = results.length;
-
-    const averageScore =
-        testsAttempted > 0
-            ? Math.round(
-                  results.reduce(
-                      (total, result) =>
-                          total +
-                          (result.percentage || 0),
-                      0
-                  ) / testsAttempted
-              )
-            : 0;
-
-    const bestScore =
-        testsAttempted > 0
-            ? Math.max(
-                  ...results.map(
-                      (result) =>
-                          result.percentage || 0
-                  )
-              )
-            : 0;
-
-    const totalTimeSpent = results.reduce(
-        (total, result) =>
-            total + (result.timeTaken || 0),
-        0
-    );
-
-    // ---------------------------------
-    // Recent Tests
-    // ---------------------------------
-
-    const recentTests = results
-        .slice(0, 5)
+// Flattens API results into what the dashboard shows, oldest first.
+const toAttempts = (results) =>
+    results
         .map((result) => ({
             id: result._id,
+            testId: result.mockTest?._id,
+            title: result.mockTest?.title || "Mock Test",
+            score: Math.round(result.percentage || 0),
+            date: result.submittedAt || result.createdAt,
+            timeTaken: result.timeTaken || 0,
+            totalQuestions: result.totalQuestions || 0,
+            correctAnswers: result.correctAnswers || 0,
+            unanswered: result.unanswered || 0,
+        }))
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-            title:
-                result.mockTest?.title ||
-                "Mock Test",
+const summarise = (attempts) => {
+    const scores = attempts.map((attempt) => attempt.score);
+    const groups = new Map();
 
-            score: result.percentage || 0,
+    attempts.forEach((attempt) => {
+        const key = attempt.testId || attempt.title;
+        const group = groups.get(key) || {
+            id: key,
+            canRetake: Boolean(attempt.testId),
+            title: attempt.title,
+            scores: [],
+        };
 
-            date:
-                result.submittedAt ||
-                result.createdAt,
+        group.scores.push(attempt.score);
+        groups.set(key, group);
+    });
 
-            totalQuestions:
-                result.totalQuestions || 0,
+    const topics = [...groups.values()]
+        .map((group) => ({ ...group, average: average(group.scores) }))
+        .sort((a, b) => b.average - a.average);
 
-            correctAnswers:
-                result.correctAnswers || 0,
+    return {
+        count: attempts.length,
+        averageScore: average(scores),
+        bestScore: scores.length ? Math.max(...scores) : 0,
+        latest: scores.at(-1),
+        change: scores.length > 1 ? scores.at(-1) - scores.at(-2) : undefined,
+        timeSpent: attempts.reduce((sum, item) => sum + item.timeTaken, 0),
+        completionRate: average(
+            attempts
+                .filter((item) => item.totalQuestions > 0)
+                .map(
+                    (item) =>
+                        ((item.totalQuestions - item.unanswered) /
+                            item.totalQuestions) *
+                        100
+                )
+        ),
+        topics,
+        focusTest: topics.filter((topic) => topic.canRetake).at(-1),
+    };
+};
 
-            incorrectAnswers:
-                result.incorrectAnswers || 0,
+const DashboardSkeleton = () => (
+    <div className="dashboard-page" role="status" aria-label="Loading dashboard">
+        <div className="skeleton-block skeleton-hero" />
+        <div className="dashboard-stats">
+            {[1, 2, 3, 4].map((item) => (
+                <div className="skeleton-block skeleton-stat" key={item} />
+            ))}
+        </div>
+        <div className="dashboard-grid">
+            <div className="skeleton-block skeleton-panel" />
+            <div className="skeleton-block skeleton-panel" />
+        </div>
+    </div>
+);
 
-            unanswered:
-                result.unanswered || 0,
-        }));
+const Dashboard = () => {
+    const [student, setStudent] = useState(readStoredStudent);
+    const [attempts, setAttempts] = useState([]);
+    const [fetchedAt, setFetchedAt] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [error, setError] = useState("");
+    const [rangeId, setRangeId] = useState("all");
 
-    // ---------------------------------
-    // Completion Rate
-    // ---------------------------------
+    const loadDashboard = useCallback(async () => {
+        const [profile, results] = await Promise.allSettled([
+            api.get("/students/profile"),
+            api.get("/results/my"),
+        ]);
 
-    const completionRate =
-        testsAttempted > 0
-            ? Math.round(
-                  results.reduce(
-                      (total, result) => {
-                          const totalQuestions =
-                              result.totalQuestions || 0;
+        if (profile.status === "fulfilled" && profile.value.data.student) {
+            setStudent(profile.value.data.student);
+            localStorage.setItem(
+                "student",
+                JSON.stringify(profile.value.data.student)
+            );
+        }
 
-                          const unanswered =
-                              result.unanswered || 0;
+        if (results.status === "fulfilled") {
+            setAttempts(toAttempts(results.value.data.results || []));
+            setFetchedAt(Date.now());
+            setError("");
+        } else {
+            setError(
+                results.reason?.response?.data?.message ||
+                    "We could not load your results. Check your connection and try again."
+            );
+        }
 
-                          if (totalQuestions === 0) {
-                              return total;
-                          }
+        setLoading(false);
+        setRefreshing(false);
+    }, []);
 
-                          const completed =
-                              ((totalQuestions -
-                                  unanswered) /
-                                  totalQuestions) *
-                              100;
+    useEffect(() => {
+        const start = async () => {
+            await loadDashboard();
+        };
 
-                          return total + completed;
-                      },
-                      0
-                  ) / testsAttempted
+        start();
+    }, [loadDashboard]);
+
+    const handleRefresh = () => {
+        setRefreshing(true);
+        loadDashboard();
+    };
+
+    const visibleAttempts = useMemo(() => {
+        const { days } = RANGES.find((range) => range.id === rangeId);
+
+        return days
+            ? attempts.filter(
+                  (attempt) =>
+                      fetchedAt - new Date(attempt.date).getTime() <= days * DAY
               )
-            : 0;
+            : attempts;
+    }, [attempts, fetchedAt, rangeId]);
 
-    // ---------------------------------
-    // Loading State
-    // ---------------------------------
+    const summary = useMemo(() => summarise(visibleAttempts), [visibleAttempts]);
+    const overall = useMemo(() => summarise(attempts), [attempts]);
 
     if (loading) {
-        return (
-            <div className="dashboard-page">
-                <div
-                    style={{
-                        padding: "40px",
-                        textAlign: "center",
-                    }}
-                >
-                    Loading dashboard...
-                </div>
-            </div>
-        );
+        return <DashboardSkeleton />;
     }
-
-    // ---------------------------------
-    // Render
-    // ---------------------------------
 
     return (
         <div className="dashboard-page">
+            <WelcomeCard
+                name={student?.name || "Student"}
+                focusTest={overall.focusTest}
+            />
 
-            {/* Welcome */}
-            <WelcomeCard name={studentName} />
-
-            {/* Statistics */}
-            <section className="dashboard-stats">
-
-                <StatCard
-                    title="Tests Attempted"
-                    value={testsAttempted}
-                    description={
-                        testsAttempted === 0
-                            ? "No tests attempted yet"
-                            : `${testsAttempted} test${
-                                  testsAttempted > 1
-                                      ? "s"
-                                      : ""
-                              } completed`
-                    }
-                    icon={ClipboardList}
-                />
-
-                <StatCard
-                    title="Average Score"
-                    value={`${averageScore}%`}
-                    description={
-                        testsAttempted === 0
-                            ? "Start a test to track your score"
-                            : "Average performance"
-                    }
-                    icon={Target}
-                />
-
-                <StatCard
-                    title="Best Score"
-                    value={`${bestScore}%`}
-                    description={
-                        testsAttempted === 0
-                            ? "Your highest test score"
-                            : "Your highest test score"
-                    }
-                    icon={Trophy}
-                />
-
-                <StatCard
-                    title="Time Spent"
-                    value={`${totalTimeSpent} min`}
-                    description="Total test time"
-                    icon={Clock}
-                />
-
-            </section>
-
-            {/* Main Dashboard Content */}
-            <section className="dashboard-grid">
-
-                <div className="dashboard-main-column">
-
-                    <RecentTests
-                        tests={recentTests}
-                    />
-
+            <div className="dashboard-toolbar">
+                <div className="segmented" role="group" aria-label="Time period">
+                    {RANGES.map((range) => (
+                        <button
+                            type="button"
+                            key={range.id}
+                            className={rangeId === range.id ? "active" : ""}
+                            aria-pressed={rangeId === range.id}
+                            onClick={() => setRangeId(range.id)}
+                        >
+                            {range.label}
+                        </button>
+                    ))}
                 </div>
 
-                <div className="dashboard-side-column">
-
-                    <PerformanceCard
-                        testsAttempted={testsAttempted}
-                        averageScore={averageScore}
-                        bestScore={bestScore}
-                        completionRate={completionRate}
+                <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={handleRefresh}
+                    disabled={refreshing}
+                >
+                    <RefreshCw
+                        size={15}
+                        className={refreshing ? "animate-spin" : ""}
                     />
+                    Refresh
+                </button>
+            </div>
 
+            {error && (
+                <div className="dashboard-error" role="alert">
+                    <AlertCircle size={19} />
+                    <span>{error}</span>
+                    <button type="button" onClick={handleRefresh} disabled={refreshing}>
+                        Try again
+                    </button>
                 </div>
+            )}
 
-            </section>
+            {fetchedAt > 0 && (
+                <>
+                    <section className="dashboard-stats">
+                        <StatCard
+                            title="Tests attempted"
+                            value={summary.count}
+                            description={`Across ${summary.topics.length} different ${
+                                summary.topics.length === 1 ? "test" : "tests"
+                            }`}
+                            icon={ClipboardList}
+                        />
+                        <StatCard
+                            title="Average score"
+                            value={summary.averageScore}
+                            format={formatPercent}
+                            change={summary.change}
+                            description={
+                                summary.count
+                                    ? `Latest attempt ${summary.latest}%`
+                                    : "No attempts in this period"
+                            }
+                            icon={Target}
+                            tone="violet"
+                        />
+                        <StatCard
+                            title="Best score"
+                            value={summary.bestScore}
+                            format={formatPercent}
+                            description="Your highest result"
+                            icon={Trophy}
+                            tone="amber"
+                        />
+                        <StatCard
+                            title="Time spent"
+                            value={summary.timeSpent}
+                            format={formatDuration}
+                            description="Total time in tests"
+                            icon={Clock}
+                            tone="emerald"
+                        />
+                    </section>
 
+                    <section className="dashboard-grid">
+                        <div className="dashboard-main-column">
+                            <ScoreTrendChart
+                                key={rangeId}
+                                attempts={visibleAttempts}
+                                average={summary.averageScore}
+                            />
+                            <RecentTests
+                                tests={visibleAttempts.slice(-5).reverse()}
+                            />
+                        </div>
+
+                        <div className="dashboard-side-column">
+                            <PerformanceCard
+                                averageScore={summary.averageScore}
+                                completionRate={summary.completionRate}
+                                topics={summary.topics.slice(0, 6)}
+                            />
+                        </div>
+                    </section>
+                </>
+            )}
         </div>
     );
 };

@@ -1,6 +1,7 @@
 import TestResult from "../models/TestResult.js";
 import Question from "../models/Question.js";
 import MockTest from "../models/MockTest.js";
+import { canViewTest } from "../utils/mockTestAccess.js";
 
 // Submit test and calculate result
 export const submitTest = async (req, res) => {
@@ -21,6 +22,13 @@ export const submitTest = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Mock test not found",
+            });
+        }
+
+        if (!canViewTest(req.student, mockTest)) {
+            return res.status(403).json({
+                success: false,
+                message: "This mock test is not available.",
             });
         }
 
@@ -56,8 +64,15 @@ export const submitTest = async (req, res) => {
         const resultAnswers = questions.map((question) => {
             const questionId = question._id.toString();
 
+            const submittedAnswer =
+                submittedAnswers.get(questionId);
+
+            // Anything that is not a real option counts as unanswered,
+            // so junk values cannot be used to reveal the correct answer.
             const selectedAnswer =
-                submittedAnswers.get(questionId) || "";
+                question.options.includes(submittedAnswer)
+                    ? submittedAnswer
+                    : "";
 
             const isUnanswered =
                 selectedAnswer.trim() === "";
@@ -116,7 +131,6 @@ export const submitTest = async (req, res) => {
             success: true,
             message: "Test submitted successfully",
             resultId: result._id,
-            result,
         });
     } catch (error) {
         console.error("Submit Test Error:", error);
@@ -166,9 +180,18 @@ export const getResultById = async (req, res) => {
             });
         }
 
+        // Only reveal the correct answer for questions that were attempted.
+        const safeResult = result.toObject();
+
+        safeResult.answers.forEach((answer) => {
+            if (!answer.selectedAnswer?.trim()) {
+                delete answer.correctAnswer;
+            }
+        });
+
         return res.status(200).json({
             success: true,
-            result,
+            result: safeResult,
         });
     } catch (error) {
         console.error("Get Result Error:", error);
@@ -187,6 +210,7 @@ export const getMyResults = async (req, res) => {
         const results = await TestResult.find({
             student: req.student._id,
         })
+            .select("-answers")
             .populate(
                 "mockTest",
                 "title duration totalQuestions difficulty"

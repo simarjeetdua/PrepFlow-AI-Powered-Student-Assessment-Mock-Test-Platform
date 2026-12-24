@@ -28,6 +28,7 @@ const OptionButton = ({
             className={optionClass}
             onClick={onClick}
             disabled={disabled}
+            aria-pressed={selected}
         >
             <span className="option-text">
                 {option}

@@ -1,8 +1,8 @@
 
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar";
 import AdminNavbar from "./AdminNavbar";
+import PageTransition from "../ui/PageTransition";
 import "./AdminLayout.css";
 
 const AdminLayout = () => {
@@ -30,7 +30,7 @@ const AdminLayout = () => {
         />
 
         <main className="admin-content">
-          <Outlet />
+          <PageTransition />
         </main>
       </div>
     </div>

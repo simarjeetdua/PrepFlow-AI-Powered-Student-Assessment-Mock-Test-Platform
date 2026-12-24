@@ -283,12 +283,12 @@ const AdminDashboard = () => {
 
           <div>
             <h3>Learning Resources</h3>
-            <p>Published learning content overview.</p>
+            <p>Notes and PDFs available to students.</p>
             <strong>
               {loading ? "Loading..." : stats.materials.toLocaleString()}
             </strong>
             <span className="admin-dashboard-summary-caption">
-              Resources reported by the dashboard API
+              Across all subjects
             </span>
           </div>
         </div>

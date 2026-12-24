@@ -1,23 +1,25 @@
 import {
-    Clock,
-    CheckCircle2,
     ArrowRight,
-    ClipboardList,
     Calendar,
     ChevronRight,
+    ClipboardList,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
+import { formatDate } from "../../utils/formatDate";
+
+const getScoreTone = (score) =>
+    score >= 75 ? "score-high" : score >= 50 ? "score-medium" : "score-low";
 
 const RecentTests = ({ tests = [] }) => {
     const navigate = useNavigate();
 
     return (
-        <div className="recent-tests">
-            {/* Header */}
+        <section className="recent-tests">
             <div className="recent-tests-header">
                 <div>
-                    <h2>Recent Test Activity</h2>
-                    <p>Review your most recently completed mock assessments</p>
+                    <h2>Recent Activity</h2>
+                    <p>Open a result to review your answers</p>
                 </div>
 
                 <button
@@ -25,21 +27,18 @@ const RecentTests = ({ tests = [] }) => {
                     className="view-all-button"
                     onClick={() => navigate("/mock-tests")}
                 >
-                    <span>View All Tests</span>
+                    <span>All tests</span>
                     <ArrowRight size={15} />
                 </button>
             </div>
 
-            {/* Empty State */}
             {tests.length === 0 ? (
                 <div className="empty-tests">
                     <div className="empty-tests-icon-wrap">
                         <ClipboardList size={28} />
                     </div>
-                    <h3>No tests completed yet</h3>
-                    <p>
-                        Take your first practice assessment to track your scores, timing, and topic mastery.
-                    </p>
+                    <h3>No tests completed in this period</h3>
+                    <p>Take a practice test to track your scores and timing.</p>
                     <button
                         type="button"
                         className="empty-action-btn"
@@ -50,71 +49,43 @@ const RecentTests = ({ tests = [] }) => {
                     </button>
                 </div>
             ) : (
-                /* Test List */
                 <div className="test-list">
-                    {tests.map((test) => {
-                        const score = test.score !== undefined ? Number(test.score) : null;
-                        const scoreTone =
-                            score !== null
-                                ? score >= 75
-                                    ? "score-high"
-                                    : score >= 50
-                                    ? "score-medium"
-                                    : "score-low"
-                                : "";
+                    {tests.map((test) => (
+                        <button
+                            type="button"
+                            className="recent-test-item"
+                            key={test.id}
+                            onClick={() =>
+                                navigate(
+                                    `/mock-tests/${test.testId || "removed"}/result/${test.id}`
+                                )
+                            }
+                        >
+                            <span className="recent-test-icon">
+                                <ClipboardList size={18} strokeWidth={2} />
+                            </span>
 
-                        return (
-                            <div
-                                className="recent-test-item"
-                                key={test.id || test._id}
-                                onClick={() => test.id && navigate(`/mock-tests/${test.id}`)}
-                                role="button"
-                                tabIndex={0}
+                            <span className="recent-test-body">
+                                <strong>{test.title}</strong>
+                                <span className="recent-test-meta">
+                                    <Calendar size={13} />
+                                    {formatDate(test.date)}
+                                    {test.totalQuestions > 0 &&
+                                        ` · ${test.correctAnswers}/${test.totalQuestions} correct`}
+                                </span>
+                            </span>
+
+                            <span
+                                className={`test-score-badge ${getScoreTone(test.score)}`}
                             >
-                                {/* Test Info */}
-                                <div className="test-info">
-                                    <div className="test-icon">
-                                        <ClipboardList size={18} strokeWidth={2} />
-                                    </div>
-
-                                    <div className="test-text-col">
-                                        <h3>{test.title || "Untitled Assessment"}</h3>
-                                        <div className="test-meta-row">
-                                            <span className="test-meta-item">
-                                                <Calendar size={13} />
-                                                <span>{test.date || "Recently completed"}</span>
-                                            </span>
-                                            {test.totalQuestions > 0 && (
-                                                <span className="test-meta-dot">•</span>
-                                            )}
-                                            {test.totalQuestions > 0 && (
-                                                <span className="test-meta-item">
-                                                    {test.totalQuestions} questions
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Test Result */}
-                                <div className="test-result">
-                                    <span className="test-status completed">
-                                        <CheckCircle2 size={14} />
-                                        <span>Completed</span>
-                                    </span>
-
-                                    <span className={`test-score-badge ${scoreTone}`}>
-                                        {score !== null ? `${score}%` : "—"}
-                                    </span>
-
-                                    <ChevronRight size={16} className="test-item-chevron" />
-                                </div>
-                            </div>
-                        );
-                    })}
+                                {test.score}%
+                            </span>
+                            <ChevronRight size={16} className="test-item-chevron" />
+                        </button>
+                    ))}
                 </div>
             )}
-        </div>
+        </section>
     );
 };
 

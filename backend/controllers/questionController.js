@@ -2,14 +2,11 @@
 import mongoose from "mongoose";
 import Question from "../models/Question.js";
 import MockTest from "../models/MockTest.js";
-
-// Check whether user is admin
-const isAdmin = (user) => user.role === "admin";
-
-// Check whether user can manage a particular mock test
-const canManageTest = (user, test) =>
-  isAdmin(user) ||
-  test.createdBy?.toString() === user._id.toString();
+import {
+  canManageTest,
+  canViewTest,
+  isOwnPracticeTest,
+} from "../utils/mockTestAccess.js";
 
 // Validate MongoDB ObjectId
 const isValidId = (id) =>
@@ -238,7 +235,7 @@ export const getQuestionsByTest = async (req, res) => {
     // Admin and teachers can preview their own tests.
     const isStudent = req.student.role === "student";
 
-    if (isStudent && mockTest.status !== "Published") {
+    if (isStudent && !canViewTest(req.student, mockTest)) {
       return res.status(403).json({
         success: false,
         message: "This mock test is not available.",
@@ -247,7 +244,8 @@ export const getQuestionsByTest = async (req, res) => {
 
     if (
       !isStudent &&
-      !canManageTest(req.student, mockTest)
+      !canManageTest(req.student, mockTest) &&
+      !isOwnPracticeTest(req.student, mockTest)
     ) {
       return res.status(403).json({
         success: false,

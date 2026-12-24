@@ -88,7 +88,10 @@ const AnswerReview = ({ answers = [] }) => {
 
                                     <div className="correct-answer-value">
                                         <CheckCircle size={18} />
-                                        <span>{correctAnswer}</span>
+                                        <span>
+                                            {correctAnswer ||
+                                                "Shown only for questions you attempt"}
+                                        </span>
                                     </div>
                                 </div>
                             )}

@@ -1,5 +1,5 @@
 
-import { Menu, Bell, ChevronRight, ShieldCheck } from "lucide-react";
+import { Menu, ChevronRight, ShieldCheck } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import "./AdminNavbar.css";
 
@@ -41,17 +41,6 @@ const AdminNavbar = ({ onMenuClick = () => {} }) => {
       </div>
 
       <div className="admin-navbar-right">
-        <button
-          type="button"
-          className="admin-navbar-icon-button"
-          aria-label="Notifications"
-          title="Notifications"
-        >
-          <Bell size={19} />
-        </button>
-
-        <div className="admin-navbar-divider" />
-
         <div className="admin-navbar-user">
           <div className="admin-navbar-avatar">
             <ShieldCheck size={19} />

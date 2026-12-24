@@ -20,6 +20,7 @@ import "./ManageTests.css";
 const emptyForm = {
   title: "",
   description: "",
+  subject: "",
   duration: 30,
   totalQuestions: 10,
   difficulty: "Medium",
@@ -83,6 +84,7 @@ const ManageTests = () => {
     setForm({
       title: test.title || "",
       description: test.description || "",
+      subject: test.subject || "",
       duration: test.duration ?? 30,
       totalQuestions: test.totalQuestions ?? 10,
       difficulty: test.difficulty || "Medium",
@@ -125,6 +127,7 @@ const ManageTests = () => {
     const payload = {
       title: form.title.trim(),
       description: form.description.trim(),
+      subject: form.subject.trim(),
       duration,
       totalQuestions,
       difficulty: form.difficulty,
@@ -360,6 +363,17 @@ const ManageTests = () => {
                   placeholder="e.g. DBMS Assessment"
                   maxLength={150}
                   required
+                />
+              </label>
+
+              <label>
+                Subject
+                <input
+                  name="subject"
+                  value={form.subject}
+                  onChange={handleChange}
+                  placeholder="e.g. DBMS"
+                  maxLength={100}
                 />
               </label>
 

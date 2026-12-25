@@ -44,10 +44,16 @@ export const protect = async (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+    let decoded;
+
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token.",
+      });
+    }
 
     const student = await Student.findById(decoded.id)
       .select("-password");
@@ -63,9 +69,12 @@ export const protect = async (req, res, next) => {
 
     next();
   } catch (error) {
-    return res.status(401).json({
+    // The token is fine, so this must not sign the user out.
+    console.error("Authentication error:", error.message);
+
+    return res.status(503).json({
       success: false,
-      message: "Invalid or expired token.",
+      message: "Could not verify your account. Please try again.",
     });
   }
 };

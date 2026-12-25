@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { 
     GraduationCap, 
     Mail, 
@@ -18,6 +18,7 @@ import { useAuth } from "../../context/AuthContext";
 
 const LoginForm = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { login } = useAuth();
 
     const [formData, setFormData] = useState({
@@ -26,7 +27,11 @@ const LoginForm = () => {
     });
 
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [error, setError] = useState(
+        location.state?.sessionExpired
+            ? "Your session has expired. Please sign in again."
+            : ""
+    );
     const [showPassword, setShowPassword] = useState(false);
 
     const handleChange = (e) => {

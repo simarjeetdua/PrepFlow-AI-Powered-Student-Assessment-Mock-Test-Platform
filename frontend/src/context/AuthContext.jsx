@@ -6,11 +6,15 @@ import {
     useState,
 } from "react";
 
+import { useNavigate } from "react-router-dom";
+
 import api from "../services/api";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
+    const navigate = useNavigate();
+
     const [student, setStudent] = useState(() => {
         try {
             const savedUser = localStorage.getItem("student");
@@ -72,6 +76,25 @@ export const AuthProvider = ({ children }) => {
 
         loadUser();
     }, []);
+
+    // A saved token can expire or be signed by an older server.
+    useEffect(() => {
+        const handleUnauthorized = () => {
+            localStorage.removeItem("token");
+            localStorage.removeItem("student");
+            setStudent(null);
+
+            navigate("/login", {
+                replace: true,
+                state: { sessionExpired: true },
+            });
+        };
+
+        window.addEventListener("auth:unauthorized", handleUnauthorized);
+
+        return () =>
+            window.removeEventListener("auth:unauthorized", handleUnauthorized);
+    }, [navigate]);
 
     const login = (token, userData = null) => {
         localStorage.setItem("token", token);

@@ -1,4 +1,4 @@
-import api from "./api";
+import api, { reportRejectedToken } from "./api";
 
 const get = async (path, params) =>
     (await api.get(`/ai${path}`, { params })).data;
@@ -29,17 +29,21 @@ const readEvents = async (body, onEvent) => {
  * Resolves with the saved assistant message.
  */
 const streamMessage = async ({ message, conversationId, onEvent }) => {
+    const authorization = `Bearer ${localStorage.getItem("token")}`;
+
     const response = await fetch(
         `${api.defaults.baseURL}/ai/chat/stream`,
         {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${localStorage.getItem("token")}`,
+                Authorization: authorization,
             },
             body: JSON.stringify({ message, conversationId }),
         }
     );
+
+    if (response.status === 401) reportRejectedToken(authorization);
 
     if (!response.ok) {
         const data = await response.json().catch(() => null);

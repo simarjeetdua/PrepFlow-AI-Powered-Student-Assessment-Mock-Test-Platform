@@ -1,6 +1,15 @@
 
 import axios from "axios";
 
+// Tells AuthContext that the server no longer accepts this token.
+// An answer to an older token is ignored, so a late response cannot
+// end a session that has just started.
+export const reportRejectedToken = (authorization) => {
+    if (authorization === `Bearer ${localStorage.getItem("token")}`) {
+        window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+    }
+};
+
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
     withCredentials: true,
@@ -49,11 +58,7 @@ api.interceptors.response.use(
                 currentPath !== "/login" &&
                 currentPath !== "/register"
             ) {
-                // Let AuthContext and protected routes handle
-                // authentication state.
-                window.dispatchEvent(
-                    new CustomEvent("auth:unauthorized")
-                );
+                reportRejectedToken(error.config?.headers?.Authorization);
             }
         }
 
